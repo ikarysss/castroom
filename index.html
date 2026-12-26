@@ -111,6 +111,12 @@ body.wardrobe{height:100vh;height:100dvh;display:flex;flex-direction:column;over
 .singles h2{font-size:18px;margin-bottom:14px}
 @media(max-width:1120px){.singles .familyMembers{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){#newGroup,#singleRole{flex:1 1 42%;width:auto}.filters:has(#singleRole:not([hidden])) select{flex:1 1 42%}}
+.castAssignment{margin-top:16px}
+.castAssignment label{color:var(--lime);font-size:14px;font-weight:600}
+.castAssignment input{flex:1;min-width:0;border-color:#607449;font-size:16px}
+.castAssignment select{width:134px;max-width:45%;color:var(--lime);padding:0 8px}
+.castAssignment~.actions{position:sticky;bottom:-1px;background:#191a1d;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.castAssignment~.actions .primary{margin-left:auto}
 </style>
 <header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=roles>Roles</button><button id=ward>Wardrobe</button></nav><button id=cloud>Unlock Zain</button><button id=exporter>Save PDF</button></div></header>
 <main class=wrap><section class=flex><h1 id=heading></h1><span id=count></span><span id=syncText hidden role=status></span><button class=primary id=add>Add member</button></section>
@@ -536,7 +542,7 @@ function render(){
  let table=ward||rows,html=table?'<div class=scroll tabindex="0" role="region" aria-label="'+(ward?'Wardrobe sizes':'Cast list')+'"><table><thead><tr>'+['Name',...(ward?['Age',...sizes.map(k=>labels[k]),'Fitting notes']:['Group','Role','Age','Phone']),''].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>':'<div class=cards>'
  for(let m of visible){
  let img=m.photo?'<img alt="" class=thumb src="'+esc(m.photo)+'">':'<div class=thumb></div>',name='<div class=name>'+esc(m.name)+'</div>',phone=m.phone?'<a href="tel:'+m.phone.replace(/[^+0-9]/g,'')+'">'+icon('phone')+esc(m.phone)+'</a><button class=copy title="Copy number">'+icon('copy')+'</button>':icon('phone')+(m.lead?' Review lead':' Add phone'),edit='<span class=edit>'+icon('edit')+'</span>',attr='tabindex=0 data-id="'+m.id+'"'
- html+=table?'<tr '+attr+'><td><div class=flex>'+img+name+'</div></td>'+(ward?['age',...sizes,'fitting'].map(k=>sizeCell(m,k)).join(''):'<td>'+tag(m)+'</td><td>'+esc(m.role||'—')+'</td><td>'+esc(m.age||'—')+'</td><td><div class=flex>'+phone+'</div></td>')+'<td>'+edit+'</td></tr>':'<article class=card '+attr+'><div class=portrait>'+img+tag(m)+'</div><div class=info><div class=flex>'+name+edit+'</div><div class=sub>'+esc([m.role,m.age&&m.age+' yrs'].filter(Boolean).join(' · ')||'Role pending')+'</div>'+summarySizes(m)+'<div class="phone flex">'+phone+'</div></div></article>'
+ html+=table?'<tr '+attr+'><td><div class=flex>'+img+name+'</div></td>'+(ward?['age',...sizes,'fitting'].map(k=>sizeCell(m,k)).join(''):'<td>'+tag(m)+'</td><td>'+esc(m.role||'＋ Add role')+'</td><td>'+esc(m.age||'—')+'</td><td><div class=flex>'+phone+'</div></td>')+'<td>'+edit+'</td></tr>':'<article class=card '+attr+'><div class=portrait>'+img+tag(m)+'</div><div class=info><div class=flex>'+name+edit+'</div><div class=sub>'+esc([m.role||'＋ Add role',m.age&&m.age+' yrs'].filter(Boolean).join(' · '))+'</div>'+summarySizes(m)+'<div class="phone flex">'+phone+'</div></div></article>'
  }
  $('results').innerHTML=visible.length?html+(table?'</tbody></table></div>':'</div>'):'<div class=empty>'+(members().length?'No matches. Try a different filter.':'No cast yet. Add your first member to get started.')+'</div>'
  const next=$('results').querySelector('.scroll')
@@ -558,10 +564,19 @@ const modal=$('modal')
 function show(title,body){modal.innerHTML='<div class=flex><h2>'+esc(title)+'</h2><button class=close title=Close>'+icon('close')+'</button></div>'+body;modal.querySelector('.close').onclick=()=>modal.close();modal.showModal();modal.scrollTop=0}
 $('add').onclick=()=>edit({})
 function edit(m,single=false){
+ const castProfile=!ward&&!byRole
+ const suggestions=[...new Set(members().map(person=>person.role?.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b))
+ const assignment=castProfile?'<div class="castAssignment"><label for=castRole>Role</label><div class=flex><input id=castRole name=role autocomplete=off placeholder="Type a role" value="'+esc(m.role)+'">'+(suggestions.length?'<select id=pickRole aria-label="Choose an existing role"><option value="">Choose role</option>'+opts(suggestions)+'</select>':'')+'</div></div>':''
  let photo=m.photo||'', fields=keys=>keys.map(k=>'<label '+(['notes','fitting','lead'].includes(k)?'class=wide':'')+'>'+labels[k]+(['notes','fitting','lead'].includes(k)?'<textarea name='+k+'>'+esc(m[k])+'</textarea>':'<input name='+k+' '+(k==='name'?'required':k==='group'?'list=groups':k==='phone'?'type=tel':'')+' value="'+esc(m[k])+'">')+'</label>').join('')
  const extra=typeof m.extraPhoto==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(m.extraPhoto)?'<details class=otherPhoto><summary>Additional cast photo</summary><img alt="Additional portrait" src="'+esc(m.extraPhoto)+'"></details>':''
- let basic=fields([...(single?['name','role']:byRole?['role','group','name']:['name','role','group']),'age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
- show(single?'Add single role':m.name?m.name:'Add member','<form><div class="photo flex"><img alt="Photo" id=preview '+(photo?'src="'+esc(photo)+'"':'hidden')+'><input hidden type=file accept="image/*" id=upload style="display:none"><button type=button id=choose>'+(photo?'Change':'Add')+' photo</button><button type=button id=clear>Remove photo</button></div>'+extra+'<div class=fields>'+(ward?clothes+'<h3>Cast details</h3>'+basic:basic+clothes)+'</div><datalist id=groups>'+opts([...new Set([...groups,...roleGroups(),singles])])+'</datalist><div class="flex actions">'+(m.name?'<button type=button class=danger id=remove>Remove member</button>':'')+'<button class=primary id=commit>Save changes</button></div></form>')
+ let basic=fields([...(single?['name','role']:byRole?['role','group','name']:ward?['name','role','group']:['name','group']),'age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
+ show(single?'Add single role':m.name?m.name:'Add member','<form>'+assignment+'<div class="photo flex"><img alt="Photo" id=preview '+(photo?'src="'+esc(photo)+'"':'hidden')+'><input hidden type=file accept="image/*" id=upload style="display:none"><button type=button id=choose>'+(photo?'Change':'Add')+' photo</button><button type=button id=clear>Remove photo</button></div>'+extra+'<div class=fields>'+(ward?clothes+'<h3>Cast details</h3>'+basic:basic+clothes)+'</div><datalist id=groups>'+opts([...new Set([...groups,...roleGroups(),singles])])+'</datalist><div class="flex actions">'+(m.name?'<button type=button class=danger id=remove>Remove member</button>':'')+'<button class=primary id=commit>Save changes</button></div></form>')
+ if(castProfile&&$('pickRole'))$('pickRole').onchange=e=>{
+ const picker=e.currentTarget
+ if(!picker.value)return
+ $('castRole').value=picker.value
+ picker.selectedIndex=0
+ }
  if(byRole){const f=modal.querySelector('form');if(!m.name&&!m.group&&$('family').selectedIndex>0)f.elements.group.value=$('family').value;(m.name?f.elements.role:f.elements.name).focus()}
  $('choose').onclick=()=>$('upload').click();$('clear').onclick=()=>{photo='';$('preview').hidden=true;$('upload').value=''}
  $('upload').onchange=async e=>{if(!e.target.files[0])return;$('commit').disabled=true;try{let im=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),s=Math.min(1,1000/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.9);$('preview').src=photo;$('preview').hidden=false}catch{alert('Choose a supported image.')}finally{if($('commit'))$('commit').disabled=false}}
