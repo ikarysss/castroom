@@ -1,0 +1,142 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Castroom</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#101112;color:#f6f6f7;font:14px Arial,sans-serif;color-scheme:dark;--lime:#c0f578;--line:#303235;--muted:#a5a7ad}
+.wrap{width:91%;max-width:1460px;margin:auto}.flex,strong,button,a,.tag,.search,nav,.project{display:flex;align-items:center;gap:10px}header{background:#161719;border-bottom:1px solid var(--line)}header .wrap{height:78px;gap:24px;position:relative}strong{font-size:23px;letter-spacing:-1px}strong svg{color:var(--lime)}button,input,select,textarea{font:inherit;color:inherit;background:#1b1c1e;border:1px solid var(--line);border-radius:9px;padding:0 15px;height:42px;min-width:0}button,select{cursor:pointer}button{justify-content:center;font-weight:500;white-space:nowrap}button:hover,select:hover{background:#292b2d}button svg,a svg,.search svg{width:18px;height:18px;flex-shrink:0}button:focus-visible,input:focus,select:focus,textarea:focus,.card:focus-visible{outline:2px solid var(--lime)}.project{border-left:1px solid #393a3c;padding-left:15px}.project select{max-width:200px;border:none;background:transparent;padding:0 6px;font-weight:bold}option{background:#212224}nav{position:absolute;left:50%;transform:translateX(-50%);height:100%;gap:20px}nav button{border:none;border-radius:0;background:none;color:var(--muted);height:100%;padding:0 10px;font-weight:600}nav .active{box-shadow:inset 0 -3px var(--lime);color:var(--lime)}#exporter,.primary,#modes,footer span+button{margin-left:auto}.primary{color:#14200c;background:var(--lime);font-weight:bold;border:none}.primary:hover{background:#d2ff96}main{padding:38px 0}h1{margin:0;font-size:34px;letter-spacing:-1.4px}#count{padding:4px 9px;border:1px solid #393b3d;background:#222426;color:#c1c2c5;border-radius:20px;font-weight:bold}.filters{margin:25px 0 22px}.search{position:relative;width:min(360px,40%)}.search svg{position:absolute;left:14px;color:var(--muted)}.search input{width:100%;padding-left:42px}select{padding-right:10px}#modes{gap:2px;background:#191a1c;border:1px solid var(--line);border-radius:10px;padding:3px}#modes button{height:34px;width:37px;padding:0;border:none;color:var(--muted);background:none}#modes .active{background:#353739;color:white;border-radius:6px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}.card{background:#1c1d20;border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;transition:.15s}.card:hover{border-color:#73767a;transform:translateY(-2px)}.portrait{position:relative;aspect-ratio:1.07;background:#292b2d;overflow:hidden}.portrait img,.thumb{width:100%;height:100%;object-fit:cover;object-position:50% 20%}.portrait img[src="13.jpg"]{object-position:center 35%}.tag{gap:6px;font-size:11px;font-weight:500;white-space:nowrap}.portrait .tag{position:absolute;bottom:11px;left:11px;padding:6px 9px;background:#101112db;border-radius:20px;max-width:93%;overflow:hidden}.tag i{border-radius:50%;background:var(--dot);width:7px;height:7px;flex-shrink:0}.info{padding:15px}.name{font-weight:bold;font-size:17px;letter-spacing:-.35px;line-height:1.25;overflow-wrap:anywhere}.sub,footer,.phone,small{color:var(--muted);font-size:13px}.sub{margin:5px 0 0}.phone{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;min-height:31px}.phone svg{width:15px;height:15px}a{color:#d0d1d4;text-decoration:none}a:hover{color:var(--lime)}.copy{padding:0;background:none;border:none;margin-left:auto;height:20px}.edit{margin-left:auto;color:#999;align-self:start}.edit svg{width:16px;height:16px}.scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;background:#191a1c}td,th{padding:15px}th{color:var(--muted);font-weight:500}td{border-top:1px solid var(--line)}tbody tr{cursor:pointer}tbody tr:hover{background:#242629}.thumb{width:46px;height:50px;border-radius:8px}.empty{text-align:center;padding:80px 0;color:var(--muted)}footer{margin-top:36px;flex-wrap:wrap}footer button{font-size:13px;height:34px}
+dialog{padding:24px;background:#191a1d;color:inherit;border:1px solid #383a3e;border-radius:18px;width:min(95%,560px);max-height:90dvh}dialog::backdrop{background:#000a}h2{margin:0;letter-spacing:-.6px}.close{margin-left:auto;border:none;padding:5px;background:none;height:30px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fields label{min-width:0;color:#bbb;font-size:13px}dialog input,textarea,dialog select{display:block;margin:6px 0;width:100%;color:white;background:#111214}textarea{padding:10px;height:70px}.wide,h3{grid-column:1/-1}h3{margin:8px 0 0}.actions{margin-top:18px}.danger{color:#ff9a94}#preview{width:85px;height:100px;object-fit:cover;border-radius:9px}.photo{margin:18px 0}p{line-height:1.5;color:#bec0c4}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--lime);color:#111;padding:12px 18px;border-radius:10px;z-index:20}
+@media(max-width:1190px){.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}nav{position:static;transform:none;margin:auto}#exporter{margin:0}}
+@media(max-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}header .wrap{flex-wrap:wrap;height:auto;padding-top:12px;gap:10px}nav{order:5;height:48px;margin:0}#exporter{margin-left:auto}.filters{flex-wrap:wrap}.search{flex:1;min-width:200px}}
+@media(max-width:680px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wrap{width:94%}strong{font-size:18px;gap:5px}strong svg{width:24px}.project{padding-left:3px}.project select{max-width:33vw;font-size:12px}#exporter{padding:0 7px;font-size:12px;gap:4px;height:36px}h1{font-size:24px}main{padding-top:24px}.primary{padding:0 10px;font-size:13px}.search{flex-basis:100%}.filters{gap:6px;margin:18px 0}.filters select{font-size:12px;padding:0 4px;flex:1}.info{padding:11px}.name{font-size:15px}.phone,.sub,.phone a{font-size:12px;gap:5px}.phone a svg,.edit{display:none}.portrait{aspect-ratio:.87}.portrait .tag{font-size:10px;left:6px;bottom:7px}.copy{width:16px}footer span{width:100%}footer span+button{margin:0}dialog{padding:16px}}
+.card,.info{display:flex;flex-direction:column}.info{flex:1}.sub{margin-bottom:14px}.phone{margin-top:auto}.portrait img[src="3.jpg"],.portrait img[src="5.jpg"],.portrait img[src="11.jpg"]{object-position:50% 0%}.portrait img[src="13.jpg"]{object-position:50% 28%}
+@media(max-width:680px){nav{flex-basis:100%}.photo{flex-wrap:wrap}.actions button{font-size:12px;padding:0 8px}}
+</style>
+<header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=ward>Wardrobe</button></nav><button id=exporter>Save PDF</button></div></header>
+<main class=wrap><section class=flex><h1 id=heading></h1><span id=count></span><button class=primary id=add>Add member</button></section>
+<section class="flex filters"><label class=search><input type=search id=q placeholder="Search name, role or phone…" aria-label=Search></label><select id=family aria-label="Filter by family"></select><select id=status aria-label="Filter by details"></select><div id=modes class=flex><button id=grid title="Grid view"></button><button id=list title="List view"></button></div></section>
+<div id=results></div><footer class=flex><span id=saveState>Saved in this browser</span><button id=backup>Backup project</button><button id=restore>Import project</button><input hidden id=file type=file accept=".json"></footer></main>
+<dialog id=modal></dialog><div id=toast hidden></div>
+<script>const groups=["Unassigned"];
+const $=s=>document.getElementById(s), esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const icons={cast:'M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 4q6 3 0 7 M17 14q5 1 4 7',ward:'M8 3Q12 10 16 3L23 7 20 12 17 11V21H7V11L4 12 1 7Z',exporter:'M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5',add:'M12 4v16M4 12h16',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',edit:'M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20zM15 5l4 4',copy:'M9 9h12v12H9zM15 5V3H3v12h2',phone:'M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 3-5 2Q5 18 3 8q-1-5 2-5Z',close:'M5 5l14 14M5 19 19 5'}
+function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'}
+for(let k of ['cast','ward','exporter','add','grid','list'])$(k).insertAdjacentHTML('afterbegin',icon(k))
+document.querySelector('.search').insertAdjacentHTML('afterbegin',icon('search'))
+let db,state={projects:[{title:'My project',members:[]}],index:0},ward=false,rows=false,timeout
+const current=()=>state.projects[state.index], members=()=>current().members,opts=a=>a.map(s=>'<option>'+esc(s)+'</option>').join('')
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').hidden=true,3000)}
+const request=indexedDB.open('CastroomPublic1',1)
+request.onupgradeneeded=()=>request.result.createObjectStore('data')
+request.onsuccess=()=>{db=request.result;let r=db.transaction('data').objectStore('data').get('all');r.onsuccess=()=>{state=r.result||state;reset()}}
+request.onerror=()=>{reset();$('saveState').textContent='Browser storage unavailable. Back up before closing.'}
+function save(){
+ if(!db)return toast('Storage unavailable. Make a backup.')
+ let tx=db.transaction('data','readwrite');tx.objectStore('data').put(state,'all')
+ tx.oncomplete=()=>toast('Saved in this browser');tx.onabort=()=>alert('Could not save. Back up this project before closing.')
+}
+function reset(){
+ $('project').innerHTML=opts([...state.projects.map(p=>p.title),'+ New project']);$('project').selectedIndex=state.index
+ $('q').value='';$('family').innerHTML='';switchTab(false)
+}
+$('project').onchange=e=>{let i=e.target.selectedIndex;if(i===state.projects.length){
+ let title=prompt('Name your new empty project')?.trim();if(!title)return reset()
+ state.projects.push({title,members:[]})
+}state.index=i;save();reset()}
+function switchTab(w){ward=w;$('status').innerHTML=opts(w?['All sizes','No sizes','Missing items']:['All contacts','Missing phone','Has phone']);render()}
+$('cast').onclick=()=>switchTab(false);$('ward').onclick=()=>switchTab(true)
+$('grid').onclick=()=>{rows=false;render()};$('list').onclick=()=>{rows=true;render()}
+for(let k of ['q','family','status'])$(k).oninput=render
+function tag(m){return '<span class=tag><i style="--dot:'+(['#c8a2ff','#f9be71','#7bd7ff','#ff9eae','#9bebad'][groups.indexOf(m.group)]||'#ccc')+'"></i>'+esc(m.group)+'</span>'}
+const sizes=['top','pants','shoes','sneakers','dress','height','weight'], labels={name:'Name or identifier',role:'Role',group:'Family / group',age:'Age (years)',phone:'Phone',contact:'Parent / agent',nationality:'Nationality',notes:'Notes & availability',top:'Top',pants:'Pants',shoes:'Shoes',sneakers:'Sneakers',dress:'Dress / skirt',height:'Height',weight:'Weight',fitting:'Fitting notes'}
+function render(){
+ let g=$('family').value,gs=[...new Set(members().map(m=>m.group))];$('family').innerHTML=opts(['All families',...gs]);if(gs.includes(g))$('family').value=g;else g=''
+ let q=$('q').value.toLowerCase().replace(/[ +()-]/g,''),f=$('status').selectedIndex
+ let visible=members().filter(m=>(!g||m.group===g)&&[m.name,m.phone,m.role,m.group,m.contact].some(v=>(v||'').toLowerCase().replace(/[ +()-]/g,'').includes(q))&&(!f||(ward?(f===1?!sizes.some(k=>m[k]):!m.top||!m.pants||!m.shoes):(f===1?!m.phone:!!m.phone))))
+ $('heading').textContent=ward?'Wardrobe':'Cast members';$('count').textContent=visible.length
+ for(let [k,b] of Object.entries({ward,cast:!ward,grid:!rows,list:rows}))$(k).classList.toggle('active',b)
+ $('modes').style.display=ward?'none':'flex'
+ let table=ward||rows,html=table?'<div class=scroll><table><thead><tr>'+['Name',...(ward?['Age',...sizes.map(k=>labels[k]),'Fitting notes']:['Family','Role','Age','Phone']),''].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>':'<div class=cards>'
+ for(let m of visible){
+ let img=m.photo?'<img alt="" class=thumb src="'+esc(m.photo)+'">':'<div class=thumb></div>',name='<div class=name>'+esc(m.name)+'</div>',phone=m.phone?'<a href="tel:'+m.phone.replace(/[^+0-9]/g,'')+'">'+icon('phone')+esc(m.phone)+'</a><button class=copy title="Copy number">'+icon('copy')+'</button>':icon('phone')+' Add phone',edit='<span class=edit>'+icon('edit')+'</span>',attr='tabindex=0 data-id="'+m.id+'"'
+ html+=table?'<tr '+attr+'><td><div class=flex>'+img+name+'</div></td>'+(ward?['age',...sizes,'fitting'].map(k=>'<td>'+esc(m[k]||'—')+'</td>').join(''):'<td>'+tag(m)+'</td><td>'+esc(m.role||'—')+'</td><td>'+esc(m.age||'—')+'</td><td><div class=flex>'+phone+'</div></td>')+'<td>'+edit+'</td></tr>':'<article class=card '+attr+'><div class=portrait>'+img+tag(m)+'</div><div class=info><div class=flex>'+name+edit+'</div><div class=sub>'+esc([m.role,m.age&&m.age+' yrs'].filter(Boolean).join(' · ')||'Role pending')+'</div><div class="phone flex">'+phone+'</div></div></article>'
+ }
+ $('results').innerHTML=visible.length?html+(table?'</tbody></table></div>':'</div>'):'<div class=empty>'+(members().length?'No matches. Try a different filter.':'No cast yet. Add your first member to get started.')+'</div>'
+}
+$('results').onclick=e=>{let el=e.target.closest('[data-id]');if(!el||e.target.closest('a'))return
+ let m=members().find(x=>String(x.id)===el.dataset.id)
+ if(e.target.closest('.copy'))return navigator.clipboard.writeText(m.phone).then(()=>toast('Number copied')).catch(()=>prompt('Copy number',m.phone))
+ edit(m)}
+$('results').onkeydown=e=>{if(e.key==='Enter'&&e.target.hasAttribute('data-id'))e.target.click()}
+const modal=$('modal')
+function show(title,body){modal.innerHTML='<div class=flex><h2>'+esc(title)+'</h2><button class=close title=Close>'+icon('close')+'</button></div>'+body;modal.querySelector('.close').onclick=()=>modal.close();modal.showModal();modal.scrollTop=0}
+$('add').onclick=()=>edit({})
+function edit(m){
+ let photo=m.photo||'', fields=keys=>keys.map(k=>'<label '+(['notes','fitting'].includes(k)?'class=wide':'')+'>'+labels[k]+(['notes','fitting'].includes(k)?'<textarea name='+k+'>'+esc(m[k])+'</textarea>':'<input name='+k+' '+(k==='name'?'required':k==='group'?'list=groups':k==='phone'?'type=tel':'')+' value="'+esc(m[k])+'">')+'</label>').join('')
+ let basic=fields(['name','role','group','age','phone','contact','nationality','notes']),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
+ show(m.name?'Edit member':'Add member','<form><div class="photo flex"><img alt="Photo" id=preview '+(photo?'src="'+esc(photo)+'"':'hidden')+'><input hidden type=file accept="image/*" id=upload style="display:none"><button type=button id=choose>'+(photo?'Change':'Add')+' photo</button><button type=button id=clear>Remove photo</button></div><div class=fields>'+(ward?clothes+'<h3>Cast details</h3>'+basic:basic+clothes)+'</div><datalist id=groups>'+opts([...new Set([...groups,...members().map(x=>x.group)])])+'</datalist><div class="flex actions">'+(m.name?'<button type=button class=danger id=remove>Remove member</button>':'')+'<button class=primary id=commit>Save changes</button></div></form>')
+ $('choose').onclick=()=>$('upload').click();$('clear').onclick=()=>{photo='';$('preview').hidden=true;$('upload').value=''}
+ $('upload').onchange=async e=>{if(!e.target.files[0])return;$('commit').disabled=true;try{let im=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),s=Math.min(1,1000/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.9);$('preview').src=photo;$('preview').hidden=false}catch{alert('Choose a supported image.')}finally{if($('commit'))$('commit').disabled=false}}
+ if(m.name)$('remove').onclick=()=>{if(confirm('Remove '+m.name+' from this project?')){members().splice(members().indexOf(m),1);modal.close();save();render()}}
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();let values=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));if(!values.name)return alert('Enter a name or identifier.');if(!m.name){m.id=crypto.randomUUID();members().push(m);$('q').value='';$('family').selectedIndex=$('status').selectedIndex=0}Object.assign(m,values,{photo,group:values.group||'Unassigned'});modal.close();save();render()}
+}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('backup').onclick=async()=>{
+ const project=structuredClone(current())
+ try{
+ download(new Blob([JSON.stringify(project)],{type:'application/json'}),project.title+'.json')
+ }catch{alert('Could not include every portrait. Reconnect and try again.')}
+}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{try{let p=JSON.parse(await e.target.files[0].text());if(typeof p.title!=='string'||!Array.isArray(p.members)||p.members.some(m=>!m.name||!m.group||Object.entries(m).some(([k,v])=>k!=='id'&&typeof v!=='string')||m.photo&&!/^(data:image\/jpeg;base64,)/.test(m.photo)))throw Error();p.members.forEach(m=>m.id=crypto.randomUUID());state.index=state.projects.push({...p,title:p.title+' (import)'})-1;save();reset()}catch{alert('Choose a Castroom backup.')};e.target.value=''}
+$('exporter').onclick=()=>{
+ if(!members().length)return toast('Add a member first')
+ show('Save PDF','<p>Export the full project, including members hidden by filters.</p><select id=type><option>Approved cast</option><option>Families · no contacts</option><option>Wardrobe sizes</option></select><p>Create a new layout from the current records. Choosing an existing PDF replaces its entire contents with this version. Your ChatGPT Library files stay unchanged.</p><div class="flex actions"><button id=download>Download copy</button>'+(window.showSaveFilePicker?'<button class=primary id=pick>Save as…</button>':'')+'</div><p id=progress></p>')
+ $('type').selectedIndex=ward?2:0
+ $('download').onclick=()=>output(false);if($('pick'))$('pick').onclick=()=>output(true)
+}
+async function output(pick){
+ const kind=$('type').selectedIndex,title=current().title,name=(title.replace(/[^a-z0-9 -]/gi,'_'))+'-'+['Approved-Cast','Families-Cast','Cast-Wardrobe'][kind]+'.pdf',progress=$('progress'),buttons=modal.querySelectorAll('button,select')
+ buttons.forEach(b=>b.disabled=true);modal.oncancel=e=>e.preventDefault()
+ try{
+ const handle=pick?await showSaveFilePicker({suggestedName:name,types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]}):null
+ progress.textContent='Preparing pages…'
+ const data=await buildPDF(kind,title,members())
+ if(handle){let stream=await handle.createWritable();await stream.write(data);await stream.close()}else download(data,name)
+ modal.close();toast(handle?'PDF saved':'Download started')
+ }catch(e){progress.textContent=e.name==='AbortError'?'Save cancelled.':pick?'Could not save here. Try Download copy.':'Could not generate PDF. Check the photos and try again.'}
+ finally{buttons.forEach(b=>b.disabled=false);modal.oncancel=null}
+}
+async function buildPDF(kind,title,people){
+ let pages=[],families=kind===1?[...new Set(people.map(m=>m.group))]:[null]
+ for(let g of families){
+ let set=g?people.filter(m=>m.group===g):people
+ for(let i=0;i<set.length;i+=3)pages.push({title:g||['Approved cast','','Wardrobe sizes'][kind],cast:set.slice(i,i+3)})
+ }
+ let parts=[],offsets=[0],len=0
+ function push(s){parts.push(s);len+=s.length}
+ function object(n,s){offsets[n]=len;push(n+' 0 obj\n'+s+'\nendobj\n')}
+ push('%PDF-1.4\n');object(1,'<< /Type /Catalog /Pages 2 0 R >>');object(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>')
+ for(let [i,p] of pages.entries()){
+ let canvas=document.createElement('canvas');canvas.width=2400;canvas.height=1800;let c=canvas.getContext('2d');c.scale(2,2);c.fillStyle='#101112';c.fillRect(0,0,1200,900)
+ function line(s,x,y,size=18,color='#fff',w=1100){c.fillStyle=color;c.font='600 '+size+'px Arial';c.fillText(s,x,y,w)}
+ line(title.toUpperCase(),40,45,17,'#edc685',950);line(p.title,40,97,38);line((i+1)+' / '+pages.length,1080,47)
+ for(let [j,m] of p.cast.entries()){
+ let x=40+j*380,h=kind===1?590:380
+ if(m.photo){let im=new Image();im.src=m.photo;await im.decode();let s=Math.min(350/im.width,h/im.height);c.drawImage(im,x+(350-im.width*s)/2,128+(h-im.height*s)/2,im.width*s,im.height*s)}
+ let y=163+h;line(m.name,x,y,24,'white',350)
+ let keys=kind===1?['role','age']:kind===2?['age',...sizes,'fitting']:['group','role','age','phone','contact','nationality','notes']
+ for(let k of keys){
+ if(!m[k]&&k!=='phone')continue
+ y+=31;line(labels[k],x,y,15,'#b9bbbf',120)
+ if(['notes','fitting'].includes(k)){
+ let t='';for(let word of m[k].split(/\s+/)){if(c.measureText(t+' '+word).width>310&&y<842){line(t,x,y+=20,15,'white',350);t=''}t+=word+' '}line(t,x,y+20,15,'white',350)
+ }else line(m[k]||'Pending',x+130,y,17,'#efd4a4',220)
+ }
+ }
+ let raw=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.9).split(',')[1]),v=>v.charCodeAt(0)),n=3+i*3,cmd='q 800 0 0 600 0 0 cm /P Do Q'
+ object(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 800 600] /Resources << /XObject << /P '+(n+2)+' 0 R >> >> /Contents '+(n+1)+' 0 R >>')
+ object(n+1,'<< /Length '+cmd.length+' >>\nstream\n'+cmd+'\nendstream')
+ offsets[n+2]=len;push((n+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 2400 /Height 1800 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+raw.length+' >>\nstream\n');push(raw);push('\nendstream\nendobj\n')
+ }
+ let start=len;push('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let v of offsets.slice(1))push(String(v).padStart(10,'0')+' 00000 n \n');push('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
+ return new Blob(parts,{type:'application/pdf'})
+}
+</script></html>
