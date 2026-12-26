@@ -14,6 +14,13 @@ dialog{padding:24px;background:#191a1d;color:inherit;border:1px solid #383a3e;bo
 @media(max-width:900px){#cloud{margin-left:auto}#exporter{margin-left:0}nav{order:5;flex-basis:100%}}
 @media(max-width:680px){#cloud{font-size:12px;padding:0 8px;height:36px}.project select{max-width:36vw}#exporter{position:absolute;bottom:5px;right:0}#syncText{display:block;margin:0 0 0 auto;font-size:11px}main section:first-child{flex-wrap:wrap}#add{order:2}}
 .measurements{display:flex;flex-wrap:wrap;gap:5px 11px;margin:0 0 13px;font-size:12px;color:#b7babc;line-height:1.5}.measurements b{color:#e4f6cf;font-weight:600}.measurements span{overflow-wrap:anywhere}.measurements.missing{color:#ecc386}.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:#191a1c;box-shadow:1px 0 #313337}.scroll tr:hover td:first-child{background:#242629}.scroll td:first-child .name{max-width:190px;white-space:normal}.otherPhoto{margin-bottom:16px}.otherPhoto summary{cursor:pointer;color:var(--lime)}.otherPhoto img{display:block;margin-top:10px;max-width:100%;max-height:320px;border-radius:8px}.photo{flex-wrap:wrap}@media(max-width:680px){.scroll td:first-child .name{max-width:87px;font-size:13px}.scroll td,.scroll th{padding:10px 8px}.scroll .thumb{width:32px;height:40px}.measurements{gap:3px 8px}}
+
+.scroll{max-height:78vh;max-height:78dvh;scroll-padding-top:56px;isolation:isolate}
+.scroll table{border-collapse:separate;border-spacing:0}
+.scroll tbody td:first-child{z-index:1}
+.scroll thead th{position:sticky;top:0;z-index:2;background:#282b2e;color:#f6f6f7;font-weight:600;box-shadow:0 1px #474b50,0 4px 8px #0002}
+.scroll thead th:first-child{z-index:3;left:0;background:#282b2e;box-shadow:1px 0 #474b50,0 1px #474b50}
+.scroll:focus-visible{outline:2px solid var(--lime)}
 </style>
 <header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=ward>Wardrobe</button></nav><button id=cloud>Unlock Zain</button><button id=exporter>Save PDF</button></div></header>
 <main class=wrap><section class=flex><h1 id=heading></h1><span id=count></span><span id=syncText hidden role=status></span><button class=primary id=add>Add member</button></section>
@@ -160,19 +167,26 @@ function summarySizes(m){
  const parts=sizes.filter(k=>m[k]).map(k=>'<span>'+labels[k]+' <b>'+esc(m[k])+'</b></span>')
  return parts.length?'<div class=measurements>'+parts.join('')+'</div>':'<div class="measurements missing">Sizes pending</div>'
 }
+let lastTableKey
 function render(){
+ const prior=$('results').querySelector('.scroll')
+ const tableKey=JSON.stringify([ward,rows,$('q').value,$('family').value,$('status').value,current().title])
+ const keep=prior&&lastTableKey===tableKey?[prior.scrollTop,prior.scrollLeft]:null
+ lastTableKey=tableKey
  let g=$('family').value,gs=[...new Set(members().map(m=>m.group))];$('family').innerHTML=opts(['All families',...gs]);if(gs.includes(g))$('family').value=g;else g=''
  let q=$('q').value.toLowerCase().replace(/[ +()-]/g,''),f=$('status').selectedIndex
  let visible=members().filter(m=>(!g||m.group===g)&&[m.name,m.phone,m.role,m.group,m.contact].some(v=>(v||'').toLowerCase().replace(/[ +()-]/g,'').includes(q))&&(!f||(ward?(f===1?!sizes.some(k=>m[k]):!m.top||!m.pants||!m.shoes):(f===1?!m.phone:!!m.phone))))
  $('heading').textContent=ward?'Wardrobe':'Cast members';$('count').textContent=visible.length
  for(let [k,b] of Object.entries({ward,cast:!ward,grid:!rows,list:rows}))$(k).classList.toggle('active',b)
  $('modes').style.display=ward?'none':'flex'
- let table=ward||rows,html=table?'<div class=scroll><table><thead><tr>'+['Name',...(ward?['Age',...sizes.map(k=>labels[k]),'Fitting notes']:['Family','Role','Age','Phone']),''].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>':'<div class=cards>'
+ let table=ward||rows,html=table?'<div class=scroll tabindex="0" role="region" aria-label="'+(ward?'Wardrobe sizes':'Cast list')+'"><table><thead><tr>'+['Name',...(ward?['Age',...sizes.map(k=>labels[k]),'Fitting notes']:['Family','Role','Age','Phone']),''].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>':'<div class=cards>'
  for(let m of visible){
  let img=m.photo?'<img alt="" class=thumb src="'+esc(m.photo)+'">':'<div class=thumb></div>',name='<div class=name>'+esc(m.name)+'</div>',phone=m.phone?'<a href="tel:'+m.phone.replace(/[^+0-9]/g,'')+'">'+icon('phone')+esc(m.phone)+'</a><button class=copy title="Copy number">'+icon('copy')+'</button>':icon('phone')+(m.lead?' Review lead':' Add phone'),edit='<span class=edit>'+icon('edit')+'</span>',attr='tabindex=0 data-id="'+m.id+'"'
  html+=table?'<tr '+attr+'><td><div class=flex>'+img+name+'</div></td>'+(ward?['age',...sizes,'fitting'].map(k=>'<td>'+esc(m[k]||'—')+'</td>').join(''):'<td>'+tag(m)+'</td><td>'+esc(m.role||'—')+'</td><td>'+esc(m.age||'—')+'</td><td><div class=flex>'+phone+'</div></td>')+'<td>'+edit+'</td></tr>':'<article class=card '+attr+'><div class=portrait>'+img+tag(m)+'</div><div class=info><div class=flex>'+name+edit+'</div><div class=sub>'+esc([m.role,m.age&&m.age+' yrs'].filter(Boolean).join(' · ')||'Role pending')+'</div>'+summarySizes(m)+'<div class="phone flex">'+phone+'</div></div></article>'
  }
  $('results').innerHTML=visible.length?html+(table?'</tbody></table></div>':'</div>'):'<div class=empty>'+(members().length?'No matches. Try a different filter.':'No cast yet. Add your first member to get started.')+'</div>'
+ const next=$('results').querySelector('.scroll')
+ if(keep&&next){next.scrollTop=keep[0];next.scrollLeft=keep[1]}
 }
 $('results').onclick=e=>{let el=e.target.closest('[data-id]');if(!el||e.target.closest('a'))return
  let m=members().find(x=>String(x.id)===el.dataset.id)
