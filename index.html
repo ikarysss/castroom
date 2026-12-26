@@ -8,9 +8,14 @@ dialog{padding:24px;background:#191a1d;color:inherit;border:1px solid #383a3e;bo
 @media(max-width:680px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wrap{width:94%}strong{font-size:18px;gap:5px}strong svg{width:24px}.project{padding-left:3px}.project select{max-width:33vw;font-size:12px}#exporter{padding:0 7px;font-size:12px;gap:4px;height:36px}h1{font-size:24px}main{padding-top:24px}.primary{padding:0 10px;font-size:13px}.search{flex-basis:100%}.filters{gap:6px;margin:18px 0}.filters select{font-size:12px;padding:0 4px;flex:1}.info{padding:11px}.name{font-size:15px}.phone,.sub,.phone a{font-size:12px;gap:5px}.phone a svg,.edit{display:none}.portrait{aspect-ratio:.87}.portrait .tag{font-size:10px;left:6px;bottom:7px}.copy{width:16px}footer span{width:100%}footer span+button{margin:0}dialog{padding:16px}}
 .card,.info{display:flex;flex-direction:column}.info{flex:1}.sub{margin-bottom:14px}.phone{margin-top:auto}.portrait img[src="3.jpg"],.portrait img[src="5.jpg"],.portrait img[src="11.jpg"]{object-position:50% 0%}.portrait img[src="13.jpg"]{object-position:50% 28%}
 @media(max-width:680px){nav{flex-basis:100%}.photo{flex-wrap:wrap}.actions button{font-size:12px;padding:0 8px}}
+[hidden]{display:none!important}#cloud{color:var(--lime);font-weight:600}#syncText{font-size:13px;margin-left:8px}#login input{margin-top:10px}#problem{color:#ffc37f}dialog a{color:var(--lime)}
+@media(min-width:1191px){header .wrap{gap:12px}#cloud{margin-left:auto}#exporter{margin-left:0}}
+@media(max-width:1190px){header .wrap{gap:8px}nav{gap:5px}}
+@media(max-width:900px){#cloud{margin-left:auto}#exporter{margin-left:0}nav{order:5;flex-basis:100%}}
+@media(max-width:680px){#cloud{font-size:12px;padding:0 8px;height:36px}.project select{max-width:36vw}#exporter{position:absolute;bottom:5px;right:0}#syncText{display:block;margin:0 0 0 auto;font-size:11px}main section:first-child{flex-wrap:wrap}#add{order:2}}
 </style>
-<header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=ward>Wardrobe</button></nav><button id=exporter>Save PDF</button></div></header>
-<main class=wrap><section class=flex><h1 id=heading></h1><span id=count></span><button class=primary id=add>Add member</button></section>
+<header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=ward>Wardrobe</button></nav><button id=cloud>Unlock Zain</button><button id=exporter>Save PDF</button></div></header>
+<main class=wrap><section class=flex><h1 id=heading></h1><span id=count></span><span id=syncText hidden role=status></span><button class=primary id=add>Add member</button></section>
 <section class="flex filters"><label class=search><input type=search id=q placeholder="Search name, role or phone…" aria-label=Search></label><select id=family aria-label="Filter by family"></select><select id=status aria-label="Filter by details"></select><div id=modes class=flex><button id=grid title="Grid view"></button><button id=list title="List view"></button></div></section>
 <div id=results></div><footer class=flex><span id=saveState>Saved in this browser</span><button id=backup>Backup project</button><button id=restore>Import project</button><input hidden id=file type=file accept=".json"></footer></main>
 <dialog id=modal></dialog><div id=toast hidden></div>
@@ -23,17 +28,121 @@ document.querySelector('.search').insertAdjacentHTML('afterbegin',icon('search')
 let db,state={projects:[{title:'My project',members:[]}],index:0},ward=false,rows=false,timeout
 const current=()=>state.projects[state.index], members=()=>current().members,opts=a=>a.map(s=>'<option>'+esc(s)+'</option>').join('')
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').hidden=true,3000)}
+let session=null, localState, ready=false
+const syncURL='https://castroom-sync-ik26.ikaryss.chatgpt.site/sync'
+async function remote(token,body={}){
+ const r=await fetch(syncURL,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token,...body}),signal:AbortSignal.timeout(40000)})
+ if(!r.ok)throw Object.assign(new Error('Sync unavailable'),{status:r.status})
+ return r.json()
+}
+async function digest(pass){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pass))
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
+function syncStatus(message,warn=false){
+ $('saveState').textContent=message
+ $('syncText').textContent=message
+ $('syncText').style.color=warn?'#ffc37f':'var(--lime)'
+}
+function launch(){
+ ready=true
+ reset()
+ if(location.hash==='#zain')unlock()
+}
+function unlock(){
+ if(!ready||modal.open||session)return
+ show('Unlock Zain','<p>Sign in to the shared cast and wardrobe on this device.</p><form id=login><input autocomplete=username value="Zain" hidden style="display:none"><label>Project password<input id=pass type=password autocomplete=current-password required></label><p id=problem role=alert></p><button class=primary id=enter>Unlock project</button></form><p><a href="https://castroom-ei-26.ikaryss.chatgpt.site/password" target="_blank" rel="noopener noreferrer">Get your password ↗</a></p>')
+ $('pass').focus()
+ const login=$('login')
+ login.onsubmit=async e=>{
+ e.preventDefault()
+ $('enter').disabled=true;$('problem').textContent='Opening project…'
+ try{
+ const token=await digest($('pass').value.trim()),d=await remote(token)
+ if(!login.isConnected||!modal.open)return
+ localState=state
+ session={token,revision:d.revision,base:structuredClone(d.project),pending:false,busy:false}
+ state={projects:[d.project],index:0}
+ modal.close();modal.replaceChildren()
+ $('project').disabled=true;$('restore').hidden=true;$('syncText').hidden=false;$('cloud').textContent='Lock Zain'
+ reset();syncStatus('Synced')
+ }catch(err){if(login.isConnected){$('problem').textContent=err.status===401?'Incorrect password. Try again.':'Cannot reach sync. Check your connection and try again.';$('enter').disabled=false}}
+ }
+}
+function lock(){
+ if(session.pending){toast('Wait for changes to sync or back up before closing.');void syncNow();return}
+ session=null;state=localState;localState=null
+ $('project').disabled=false;$('restore').hidden=false;$('syncText').hidden=true;$('cloud').textContent='Unlock Zain'
+ $('saveState').textContent='Saved in this browser'
+ modal.close();modal.replaceChildren();$('file').value=''
+ history.replaceState(null,'',location.pathname);reset()
+}
+$('cloud').onclick=()=>session?lock():unlock()
+function merge(base,ours,theirs){
+ const byId=p=>new Map(p.members.map(m=>[m.id,m])),a=byId(base),b=byId(ours),c=byId(theirs),members=[]
+ const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
+ for(const id of new Set([...c.keys(),...b.keys()])){
+ const x=a.get(id),y=b.get(id),z=c.get(id)
+ if(equal(y,x)||equal(y,z)){if(z)members.push(z);continue}
+ if(equal(x,z)){if(y)members.push(y);continue}
+ if(!x||!y||!z){
+ if(confirm('A member was edited and removed on different devices. Keep the record for '+(y||z).name+'?'))members.push(y||z)
+ continue
+ }
+ const item={...z}
+ for(const k of new Set([...Object.keys(x),...Object.keys(y)])){
+ if(equal(x[k],y[k]))continue
+ if(equal(z[k],x[k])||equal(z[k],y[k])||confirm('Both devices changed '+(labels[k]||k)+' for '+y.name+'. OK keeps your change. Cancel uses the other device’s change.'))item[k]=y[k]
+ }
+ members.push(item)
+ }
+ return {...theirs,members}
+}
+async function syncNow(){
+ const s=session
+ if(!s||s.busy||modal.open||(!s.pending&&document.hidden))return
+ s.busy=true
+ try{
+ if(s.pending){
+ syncStatus('Saving…')
+ const project=structuredClone(current())
+ try{
+ const d=await remote(s.token,{revision:s.revision,project})
+ s.revision=d.revision;s.base=project
+ s.pending=JSON.stringify(current())!==JSON.stringify(project)
+ }catch(e){
+ if(e.status!==409)throw e
+ const d=await remote(s.token)
+ if(modal.open)return
+ state.projects[0]=merge(s.base,current(),d.project);s.base=structuredClone(d.project);s.revision=d.revision;render()
+ }
+ }else{
+ const d=await remote(s.token,{revision:s.revision})
+ if(s!==session||modal.open||s.pending)return
+ if(d.project){state.projects[0]=d.project;s.base=structuredClone(d.project);s.revision=d.revision;render();toast('Updated from another device')}
+ }
+ if(session===s)syncStatus(s.pending?'Saving…':'Synced')
+ }catch(e){if(session===s)syncStatus(e.status===413?'Too large • back up now':s.pending?'Unsaved • retrying':'Offline • retrying',true)}
+ finally{s.busy=false;if(s===session&&s.pending&&!modal.open&&$('syncText').textContent==='Saving…')setTimeout(syncNow,150)}
+}
+setInterval(syncNow,10000)
+window.addEventListener('online',syncNow)
+window.addEventListener('focus',syncNow)
+window.addEventListener('hashchange',()=>{if(location.hash==='#zain')unlock()})
+window.addEventListener('beforeunload',e=>{if(session?.pending){e.preventDefault();e.returnValue=''}})
+
 const request=indexedDB.open('CastroomPublic1',1)
 request.onupgradeneeded=()=>request.result.createObjectStore('data')
-request.onsuccess=()=>{db=request.result;let r=db.transaction('data').objectStore('data').get('all');r.onsuccess=()=>{state=r.result||state;reset()}}
-request.onerror=()=>{reset();$('saveState').textContent='Browser storage unavailable. Back up before closing.'}
+request.onsuccess=()=>{db=request.result;let r=db.transaction('data').objectStore('data').get('all');r.onsuccess=()=>{state=r.result||state;launch()}}
+request.onerror=()=>{launch();$('saveState').textContent='Browser storage unavailable. Back up before closing.'}
 function save(){
+ if(session){session.pending=true;syncStatus('Saving…');queueMicrotask(syncNow);return}
  if(!db)return toast('Storage unavailable. Make a backup.')
  let tx=db.transaction('data','readwrite');tx.objectStore('data').put(state,'all')
  tx.oncomplete=()=>toast('Saved in this browser');tx.onabort=()=>alert('Could not save. Back up this project before closing.')
 }
 function reset(){
- $('project').innerHTML=opts([...state.projects.map(p=>p.title),'+ New project']);$('project').selectedIndex=state.index
+ $('project').innerHTML=opts([...state.projects.map(p=>p.title),...(session?[]:['+ New project'])]);$('project').selectedIndex=state.index
  $('q').value='';$('family').innerHTML='';switchTab(false)
 }
 $('project').onchange=e=>{let i=e.target.selectedIndex;if(i===state.projects.length){
@@ -44,8 +153,8 @@ function switchTab(w){ward=w;$('status').innerHTML=opts(w?['All sizes','No sizes
 $('cast').onclick=()=>switchTab(false);$('ward').onclick=()=>switchTab(true)
 $('grid').onclick=()=>{rows=false;render()};$('list').onclick=()=>{rows=true;render()}
 for(let k of ['q','family','status'])$(k).oninput=render
-function tag(m){return '<span class=tag><i style="--dot:'+(['#c8a2ff','#f9be71','#7bd7ff','#ff9eae','#9bebad'][groups.indexOf(m.group)]||'#ccc')+'"></i>'+esc(m.group)+'</span>'}
-const sizes=['top','pants','shoes','sneakers','dress','height','weight'], labels={name:'Name or identifier',role:'Role',group:'Family / group',age:'Age (years)',phone:'Phone',contact:'Parent / agent',nationality:'Nationality',notes:'Notes & availability',top:'Top',pants:'Pants',shoes:'Shoes',sneakers:'Sneakers',dress:'Dress / skirt',height:'Height',weight:'Weight',fitting:'Fitting notes'}
+function tag(m){return '<span class=tag><i style="--dot:'+(['#c8a2ff','#f9be71','#7bd7ff','#ff9eae','#9bebad'][[...new Set(members().map(v=>v.group))].indexOf(m.group)]||'#ccc')+'"></i>'+esc(m.group)+'</span>'}
+const sizes=['top','pants','shoes','sneakers','dress','height','weight'], labels={lead:'Private contact lead (excluded from PDFs)',name:'Name or identifier',role:'Role',group:'Family / group',age:'Age (years)',phone:'Phone',contact:'Parent / agent',nationality:'Nationality',notes:'Notes & availability',top:'Top',pants:'Pants',shoes:'Shoes',sneakers:'Sneakers',dress:'Dress / skirt',height:'Height',weight:'Weight',fitting:'Fitting notes'}
 function render(){
  let g=$('family').value,gs=[...new Set(members().map(m=>m.group))];$('family').innerHTML=opts(['All families',...gs]);if(gs.includes(g))$('family').value=g;else g=''
  let q=$('q').value.toLowerCase().replace(/[ +()-]/g,''),f=$('status').selectedIndex
@@ -55,7 +164,7 @@ function render(){
  $('modes').style.display=ward?'none':'flex'
  let table=ward||rows,html=table?'<div class=scroll><table><thead><tr>'+['Name',...(ward?['Age',...sizes.map(k=>labels[k]),'Fitting notes']:['Family','Role','Age','Phone']),''].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>':'<div class=cards>'
  for(let m of visible){
- let img=m.photo?'<img alt="" class=thumb src="'+esc(m.photo)+'">':'<div class=thumb></div>',name='<div class=name>'+esc(m.name)+'</div>',phone=m.phone?'<a href="tel:'+m.phone.replace(/[^+0-9]/g,'')+'">'+icon('phone')+esc(m.phone)+'</a><button class=copy title="Copy number">'+icon('copy')+'</button>':icon('phone')+' Add phone',edit='<span class=edit>'+icon('edit')+'</span>',attr='tabindex=0 data-id="'+m.id+'"'
+ let img=m.photo?'<img alt="" class=thumb src="'+esc(m.photo)+'">':'<div class=thumb></div>',name='<div class=name>'+esc(m.name)+'</div>',phone=m.phone?'<a href="tel:'+m.phone.replace(/[^+0-9]/g,'')+'">'+icon('phone')+esc(m.phone)+'</a><button class=copy title="Copy number">'+icon('copy')+'</button>':icon('phone')+(m.lead?' Review lead':' Add phone'),edit='<span class=edit>'+icon('edit')+'</span>',attr='tabindex=0 data-id="'+m.id+'"'
  html+=table?'<tr '+attr+'><td><div class=flex>'+img+name+'</div></td>'+(ward?['age',...sizes,'fitting'].map(k=>'<td>'+esc(m[k]||'—')+'</td>').join(''):'<td>'+tag(m)+'</td><td>'+esc(m.role||'—')+'</td><td>'+esc(m.age||'—')+'</td><td><div class=flex>'+phone+'</div></td>')+'<td>'+edit+'</td></tr>':'<article class=card '+attr+'><div class=portrait>'+img+tag(m)+'</div><div class=info><div class=flex>'+name+edit+'</div><div class=sub>'+esc([m.role,m.age&&m.age+' yrs'].filter(Boolean).join(' · ')||'Role pending')+'</div><div class="phone flex">'+phone+'</div></div></article>'
  }
  $('results').innerHTML=visible.length?html+(table?'</tbody></table></div>':'</div>'):'<div class=empty>'+(members().length?'No matches. Try a different filter.':'No cast yet. Add your first member to get started.')+'</div>'
@@ -69,8 +178,8 @@ const modal=$('modal')
 function show(title,body){modal.innerHTML='<div class=flex><h2>'+esc(title)+'</h2><button class=close title=Close>'+icon('close')+'</button></div>'+body;modal.querySelector('.close').onclick=()=>modal.close();modal.showModal();modal.scrollTop=0}
 $('add').onclick=()=>edit({})
 function edit(m){
- let photo=m.photo||'', fields=keys=>keys.map(k=>'<label '+(['notes','fitting'].includes(k)?'class=wide':'')+'>'+labels[k]+(['notes','fitting'].includes(k)?'<textarea name='+k+'>'+esc(m[k])+'</textarea>':'<input name='+k+' '+(k==='name'?'required':k==='group'?'list=groups':k==='phone'?'type=tel':'')+' value="'+esc(m[k])+'">')+'</label>').join('')
- let basic=fields(['name','role','group','age','phone','contact','nationality','notes']),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
+ let photo=m.photo||'', fields=keys=>keys.map(k=>'<label '+(['notes','fitting','lead'].includes(k)?'class=wide':'')+'>'+labels[k]+(['notes','fitting','lead'].includes(k)?'<textarea name='+k+'>'+esc(m[k])+'</textarea>':'<input name='+k+' '+(k==='name'?'required':k==='group'?'list=groups':k==='phone'?'type=tel':'')+' value="'+esc(m[k])+'">')+'</label>').join('')
+ let basic=fields(['name','role','group','age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
  show(m.name?'Edit member':'Add member','<form><div class="photo flex"><img alt="Photo" id=preview '+(photo?'src="'+esc(photo)+'"':'hidden')+'><input hidden type=file accept="image/*" id=upload style="display:none"><button type=button id=choose>'+(photo?'Change':'Add')+' photo</button><button type=button id=clear>Remove photo</button></div><div class=fields>'+(ward?clothes+'<h3>Cast details</h3>'+basic:basic+clothes)+'</div><datalist id=groups>'+opts([...new Set([...groups,...members().map(x=>x.group)])])+'</datalist><div class="flex actions">'+(m.name?'<button type=button class=danger id=remove>Remove member</button>':'')+'<button class=primary id=commit>Save changes</button></div></form>')
  $('choose').onclick=()=>$('upload').click();$('clear').onclick=()=>{photo='';$('preview').hidden=true;$('upload').value=''}
  $('upload').onchange=async e=>{if(!e.target.files[0])return;$('commit').disabled=true;try{let im=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),s=Math.min(1,1000/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.9);$('preview').src=photo;$('preview').hidden=false}catch{alert('Choose a supported image.')}finally{if($('commit'))$('commit').disabled=false}}
@@ -85,7 +194,7 @@ $('backup').onclick=async()=>{
  }catch{alert('Could not include every portrait. Reconnect and try again.')}
 }
 $('restore').onclick=()=>$('file').click()
-$('file').onchange=async e=>{try{let p=JSON.parse(await e.target.files[0].text());if(typeof p.title!=='string'||!Array.isArray(p.members)||p.members.some(m=>!m.name||!m.group||Object.entries(m).some(([k,v])=>k!=='id'&&typeof v!=='string')||m.photo&&!/^(data:image\/jpeg;base64,)/.test(m.photo)))throw Error();p.members.forEach(m=>m.id=crypto.randomUUID());state.index=state.projects.push({...p,title:p.title+' (import)'})-1;save();reset()}catch{alert('Choose a Castroom backup.')};e.target.value=''}
+$('file').onchange=async e=>{if(session)return;try{let p=JSON.parse(await e.target.files[0].text());if(session)return;if(typeof p.title!=='string'||!Array.isArray(p.members)||p.members.some(m=>!m.name||!m.group||Object.entries(m).some(([k,v])=>k!=='id'&&typeof v!=='string')||m.photo&&!/^(data:image\/jpeg;base64,)/.test(m.photo)))throw Error();p.members.forEach(m=>m.id=crypto.randomUUID());state.index=state.projects.push({...p,title:p.title+' (import)'})-1;save();reset()}catch{alert('Choose a Castroom backup.')};e.target.value=''}
 $('exporter').onclick=()=>{
  if(!members().length)return toast('Add a member first')
  show('Save PDF','<p>Export the full project, including members hidden by filters.</p><select id=type><option>Approved cast</option><option>Families · no contacts</option><option>Wardrobe sizes</option></select><p>Create a new layout from the current records. Choosing an existing PDF replaces its entire contents with this version. Your ChatGPT Library files stay unchanged.</p><div class="flex actions"><button id=download>Download copy</button>'+(window.showSaveFilePicker?'<button class=primary id=pick>Save as…</button>':'')+'</div><p id=progress></p>')
@@ -122,11 +231,11 @@ async function buildPDF(kind,title,people){
  let x=40+j*380,h=kind===1?590:380
  if(m.photo){let im=new Image();im.src=m.photo;await im.decode();let s=Math.min(350/im.width,h/im.height);c.drawImage(im,x+(350-im.width*s)/2,128+(h-im.height*s)/2,im.width*s,im.height*s)}
  let y=163+h;line(m.name,x,y,24,'white',350)
- let keys=kind===1?['role','age']:kind===2?['age',...sizes,'fitting']:['group','role','age','phone','contact','nationality','notes']
+ let keys=kind===1?['role','age']:kind===2?['age',...sizes,'fitting']:['group','role','age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]
  for(let k of keys){
  if(!m[k]&&k!=='phone')continue
  y+=31;line(labels[k],x,y,15,'#b9bbbf',120)
- if(['notes','fitting'].includes(k)){
+ if(['notes','fitting','lead'].includes(k)){
  let t='';for(let word of m[k].split(/\s+/)){if(c.measureText(t+' '+word).width>310&&y<842){line(t,x,y+=20,15,'white',350);t=''}t+=word+' '}line(t,x,y+20,15,'white',350)
  }else line(m[k]||'Pending',x+130,y,17,'#efd4a4',220)
  }
