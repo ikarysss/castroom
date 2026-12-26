@@ -102,10 +102,19 @@ body.wardrobe{height:100vh;height:100dvh;display:flex;flex-direction:column;over
 #groupForm label{display:block;margin-top:16px}
 #groupForm button.primary{margin-left:auto}
 @media(max-width:480px){.familyTitle{gap:4px}#newGroup{width:100%}.filters select{min-width:0}}
+#singleRole[hidden]{display:none}
+#singleRole{border:1px solid #526047;color:var(--lime)}
+.filters:has(#singleRole:not([hidden])){flex-wrap:wrap}
+.personRole.dropSlot{outline:2px solid var(--lime);background:#293722}
+.singles{grid-column:1/-1;align-self:start;margin-top:4px}
+.singles .familyMembers{grid-template-columns:repeat(4,minmax(0,1fr))}
+.singles h2{font-size:18px;margin-bottom:14px}
+@media(max-width:1120px){.singles .familyMembers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){#newGroup,#singleRole{flex:1 1 42%;width:auto}.filters:has(#singleRole:not([hidden])) select{flex:1 1 42%}}
 </style>
 <header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=roles>Roles</button><button id=ward>Wardrobe</button></nav><button id=cloud>Unlock Zain</button><button id=exporter>Save PDF</button></div></header>
 <main class=wrap><section class=flex><h1 id=heading></h1><span id=count></span><span id=syncText hidden role=status></span><button class=primary id=add>Add member</button></section>
-<section class="flex filters"><label class=search><input type=search id=q placeholder="Search name, role or phone…" aria-label=Search></label><select id=family aria-label="Filter by group"></select><select id=status aria-label="Filter by details"></select><button hidden id=newGroup>＋ New group</button><div id=modes class=flex><button id=grid title="Grid view"></button><button id=list title="List view"></button></div></section>
+<section class="flex filters"><label class=search><input type=search id=q placeholder="Search name, role or phone…" aria-label=Search></label><select id=family aria-label="Filter by group"></select><select id=status aria-label="Filter by details"></select><button hidden id=newGroup>＋ New group</button><button hidden id=singleRole>＋ Single role</button><div id=modes class=flex><button id=grid title="Grid view"></button><button id=list title="List view"></button></div></section>
 <div id=results></div><footer class=flex><span id=saveState>Saved in this browser</span><button id="responses" style="color:var(--lime)" onclick="location.href='intake.html?admin'">Cast responses</button><button id=backup>Backup project</button><button id=restore>Import project</button><input hidden id=file type=file accept=".json"></footer></main>
 <dialog id=modal></dialog><div id=toast hidden></div>
 <script>const groups=["Unassigned"];
@@ -337,10 +346,17 @@ sheet.addEventListener('keydown',e=>{
 })
 
 let drag=null
+const singles='Single roles'
+$('singleRole').onclick=()=>edit({group:singles},true)
+function inOrder(people){
+ const rank=m=>m.rolePosition!==undefined?Number(m.rolePosition):/^(father|mother|grandfather|grandmother)$/i.test(m.role||'')?1e9:2e9
+ return people.slice().sort((a,b)=>rank(a)-rank(b))
+}
 function roleGroups(p=current()){
  const list=[...new Set([...(Array.isArray(p.roleGroups)?p.roleGroups.filter(x=>typeof x==='string'&&x):[]),...p.members.map(m=>m.group)])]
  const tail=g=>g==='Unassigned'?2:g==='Additional Cast'?1:0
- return Array.isArray(p.roleGroups)?list:list.sort((a,b)=>tail(a)-tail(b))
+ const regular=list.filter(g=>g!==singles)
+ return Array.isArray(p.roleGroups)?regular:regular.sort((a,b)=>tail(a)-tail(b))
 }
 function saveGroups(list){
  current().roleGroups=list
@@ -363,6 +379,7 @@ function groupDialog(old){
  $('groupForm').onsubmit=e=>{
  e.preventDefault()
  const value=name.value.trim().replace(/\s+/g,' ')
+ if(value.toLowerCase()===singles.toLowerCase()){name.setCustomValidity('This name is used for standalone roles.');name.reportValidity();return}
  if(!value||rest.some(g=>g.toLowerCase()===value.toLowerCase())){
  name.setCustomValidity(value?'That group already exists.':'Enter a group name.');name.reportValidity();return
  }
@@ -379,25 +396,49 @@ function groupDialog(old){
  const fallback=old==='Unassigned'?'Additional Cast':'Unassigned'
  if(!confirm('Delete “'+old+'”?'+(people.length?' Move '+people.length+' cast member'+(people.length===1?'':'s')+' to '+fallback+' and keep all their details.':'')))return
  if(people.length&&!rest.includes(fallback))rest.push(fallback)
- for(const m of people)m.group=fallback
+ for(const m of people){m.group=fallback;delete m.rolePosition}
  modal.close();saveGroups(rest)
  }
 }
 $('newGroup').onclick=()=>groupDialog()
-function moveMember(m,to){
- if(!to||m.group===to||!members().includes(m))return
+function moveMember(m,to,slot){
+ if(!to||!members().includes(m))return
+ const list=inOrder(members().filter(person=>person.group===to))
+ const from=list.indexOf(m),position=list.findIndex(person=>String(person.id)===slot)
+ if(from!==-1&&(position===-1||position===from))return
  current().roleGroups=roleGroups()
+ if(from!==-1)list.splice(from,1)
  m.group=to
+ list.splice(position<0?list.length:position,0,m)
+ list.forEach((person,i)=>person.rolePosition=String(i))
  save();render()
- if($('family').selectedIndex>0)toast('Moved to '+to)
+ if(from<0&&$('family').selectedIndex>0)toast('Moved to '+to)
 }
 function moveMenu(m){
- show('Move '+m.name,'<label>Group<select id=moveTarget>'+opts([...new Set([...roleGroups(),'Unassigned'])])+'</select></label><div class="actions flex"><button id=moveNow class=primary>Move member</button></div>')
- $('moveTarget').value=m.group
- $('moveNow').onclick=()=>{const to=$('moveTarget').value;modal.close();moveMember(m,to)}
+ show('Move '+m.name,'<label>Group<select id=moveTarget>'+opts([...new Set([...roleGroups(),'Unassigned',singles])])+'</select></label><label>Position<select id=movePosition></select></label><div class="actions flex"><button id=moveNow class=primary>Move member</button></div>')
+ const dest=$('moveTarget'),pos=$('movePosition')
+ dest.value=m.group
+ dest.onchange=()=>{
+ const list=inOrder(members().filter(v=>v.group===dest.value))
+ pos.innerHTML=opts(Array.from({length:list.length+(dest.value===m.group?0:1)},(_,i)=>i+1))
+ pos.selectedIndex=dest.value===m.group?list.indexOf(m):list.length
+ }
+ dest.onchange()
+ $('moveNow').onclick=()=>{
+ const list=inOrder(members().filter(v=>v.group===dest.value))
+ const slot=list[pos.selectedIndex]
+ modal.close();moveMember(m,dest.value,slot?String(slot.id):undefined)
+ }
 }
 function dropArea(d){
- const target=document.elementFromPoint(d.x,d.y)?.closest('.familyBlock')
+ const hit=document.elementFromPoint(d.x,d.y)
+ const target=hit?.closest(d.whole?'.familyBlock:not(.singles)':'.familyBlock')
+ const card=d.whole?null:hit?.closest('.personRole')
+ if(d.slot!==card){
+ d.slot?.classList.remove('dropSlot')
+ d.slot=card
+ if(card&&card!==d.card)card.classList.add('dropSlot')
+ }
  if(d.target!==target){
  d.target?.classList.remove('receiving')
  d.target=target
@@ -447,7 +488,7 @@ function endDrag(e,drop=false){
  drag=null
  if(!d.ghost)return
  if(drop){d.x=e.clientX;d.y=e.clientY;dropArea(d)}
- d.target?.classList.remove('receiving');d.card.classList.remove('moving')
+ d.slot?.classList.remove('dropSlot');d.target?.classList.remove('receiving');d.card.classList.remove('moving')
  document.body.classList.remove('isMoving')
  cancelAnimationFrame(d.frame);d.ghost.remove()
  if(d.card.hasPointerCapture(d.id))d.card.releasePointerCapture(d.id)
@@ -456,7 +497,7 @@ function endDrag(e,drop=false){
  setTimeout(()=>window.removeEventListener('click',swallow,true),0)
  if(drop&&d.target){
  if(d.whole)reorderGroup(d.m.group,d.target.dataset.group)
- else moveMember(d.m,d.target.dataset.group)
+ else moveMember(d.m,d.target.dataset.group,d.slot?.dataset.id)
  }
 }
 window.addEventListener('pointerup',e=>endDrag(e,true))
@@ -466,30 +507,31 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)endDrag()})
 
 function renderFamilies(visible,gs){
  const order=gs
- const roleOrder=m=>/^(father|mother|grandfather|grandmother)$/i.test(m.role||'')?0:1
+
  const blocks=order.map(group=>{
- const people=visible.filter(m=>m.group===group).sort((a,b)=>roleOrder(a)-roleOrder(b))
+ const people=inOrder(visible.filter(m=>m.group===group))
  if(!people.length&&($('q').value||$('status').selectedIndex>0||($('family').selectedIndex>0&&$('family').value!==group)))return ''
  const cards=people.map(m=>{
  const portrait=m.photo?'<img alt="" src="'+esc(m.photo)+'">':'<span class=standin>'+esc(m.name.slice(0,1))+'</span>'
  return '<article class=personRole data-id="'+esc(m.id)+'">'+portrait+'<button class=grip title="Drag or click to move" aria-label="Move '+esc(m.name)+'"><svg viewBox="0 0 16 20" fill="currentColor" aria-hidden="true">'+[4,10,16].map(y=>'<circle cx="5" cy="'+y+'" r="1.6"/><circle cx="11" cy="'+y+'" r="1.6"/>').join('')+'</svg></button><div class=roleBody><input class="quick roleInput" data-field="role" autocomplete="off" aria-label="Role for '+esc(m.name)+'" placeholder="Assign role" value="'+esc(m.role)+'"><b>'+esc(m.name)+'</b>'+(m.age?'<small>'+esc(m.age)+' yrs</small>':'')+'</div><button class=edit aria-label="Edit profile for '+esc(m.name)+'">'+icon('edit')+'</button></article>'
  }).join('')
+ if(group===singles)return cards?'<section class="familyBlock singles" data-group="'+singles+'"><h2>Single roles</h2><div class=familyMembers>'+cards+'</div></section>':''
  return '<section class=familyBlock data-group="'+esc(group)+'"><div class=familyTitle><button class=groupGrip title="Drag to reorder or click to set position" aria-label="Reorder '+esc(group)+'"><svg viewBox="0 0 16 20" fill="currentColor" aria-hidden="true">'+[4,10,16].map(y=>'<circle cx="5" cy="'+y+'" r="1.6"/><circle cx="11" cy="'+y+'" r="1.6"/>').join('')+'</svg></button><h2>'+tag({group})+'</h2><span>'+people.length+'</span><button class=manageGroup title="Rename, reorder or delete group" aria-label="Edit group '+esc(group)+'">•••</button><button class=addHere aria-label="Add member to '+esc(group)+'" title="Add member to '+esc(group)+'">'+icon('add')+'</button></div><div class=familyMembers>'+(cards||'<div class=emptyDrop>Drop a cast member here</div>')+'</div></section>'
  }).join('')
- $('results').innerHTML=blocks?'<p class=roleHelp>Drag a group header to reorder groups. Use ••• to edit a group. Drag a person to move them or click their role to edit.</p><div class=familyGrid>'+blocks+'</div>':'<div class=empty>'+(members().length?'No matching roles. Try a different filter.':'Create a group or add a member to get started.')+'</div>'
+ $('results').innerHTML=blocks?'<p class=roleHelp>Drag a group header to reorder groups. Use ••• to edit a group. Drop a person onto another card to change their position, or into another group to move them.</p><div class=familyGrid>'+blocks+'</div>':'<div class=empty>'+(members().length?'No matching roles. Try a different filter.':'Create a group or add a single role to get started.')+'</div>'
 }
 function render(){
  const prior=$('results').querySelector('.scroll')
  const tableKey=JSON.stringify([ward,rows,$('q').value,$('family').value,$('status').value,current().title])
  const keep=prior&&lastTableKey===tableKey?[prior.scrollTop,prior.scrollLeft]:null
  lastTableKey=tableKey
- let g=$('family').value,gs=byRole?roleGroups():[...new Set(members().map(m=>m.group))];$('family').innerHTML='<option value="">All groups</option>'+opts(gs);if(gs.includes(g))$('family').value=g;else g=''
+ let g=$('family').value,gs=byRole?[...roleGroups(),...(members().some(m=>m.group===singles)?[singles]:[])]:[...new Set(members().map(m=>m.group))];$('family').innerHTML='<option value="">All groups</option>'+opts(gs);if(gs.includes(g))$('family').value=g;else g=''
  let q=$('q').value.toLowerCase().replace(/[ +()-]/g,''),f=$('status').selectedIndex
  let visible=members().filter(m=>(!g||m.group===g)&&[m.name,m.phone,m.role,m.group,m.contact].some(v=>(v||'').toLowerCase().replace(/[ +()-]/g,'').includes(q))&&(!f||(byRole?(f===1?!!m.role:!m.role):ward?(f===1?!sizes.some(k=>m[k]):!m.top||!m.pants||!m.shoes):(f===1?!m.phone:!!m.phone))))
  $('heading').textContent=byRole?'Roles':ward?'Wardrobe':'Cast members';$('count').textContent=visible.length
  for(let [k,b] of Object.entries({ward,roles:byRole,cast:!ward&&!byRole,grid:!rows,list:rows}))$(k).classList.toggle('active',b)
  $('modes').style.display=ward||byRole?'none':'flex'
- $('newGroup').hidden=!byRole
+ $('singleRole').hidden=$('newGroup').hidden=!byRole
  if(byRole){renderFamilies(visible,gs);return}
  let table=ward||rows,html=table?'<div class=scroll tabindex="0" role="region" aria-label="'+(ward?'Wardrobe sizes':'Cast list')+'"><table><thead><tr>'+['Name',...(ward?['Age',...sizes.map(k=>labels[k]),'Fitting notes']:['Group','Role','Age','Phone']),''].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>':'<div class=cards>'
  for(let m of visible){
@@ -515,16 +557,19 @@ $('results').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&e.ta
 const modal=$('modal')
 function show(title,body){modal.innerHTML='<div class=flex><h2>'+esc(title)+'</h2><button class=close title=Close>'+icon('close')+'</button></div>'+body;modal.querySelector('.close').onclick=()=>modal.close();modal.showModal();modal.scrollTop=0}
 $('add').onclick=()=>edit({})
-function edit(m){
+function edit(m,single=false){
  let photo=m.photo||'', fields=keys=>keys.map(k=>'<label '+(['notes','fitting','lead'].includes(k)?'class=wide':'')+'>'+labels[k]+(['notes','fitting','lead'].includes(k)?'<textarea name='+k+'>'+esc(m[k])+'</textarea>':'<input name='+k+' '+(k==='name'?'required':k==='group'?'list=groups':k==='phone'?'type=tel':'')+' value="'+esc(m[k])+'">')+'</label>').join('')
  const extra=typeof m.extraPhoto==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(m.extraPhoto)?'<details class=otherPhoto><summary>Additional cast photo</summary><img alt="Additional portrait" src="'+esc(m.extraPhoto)+'"></details>':''
- let basic=fields([...(byRole?['role','group','name']:['name','role','group']),'age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
- show(m.name?m.name:'Add member','<form><div class="photo flex"><img alt="Photo" id=preview '+(photo?'src="'+esc(photo)+'"':'hidden')+'><input hidden type=file accept="image/*" id=upload style="display:none"><button type=button id=choose>'+(photo?'Change':'Add')+' photo</button><button type=button id=clear>Remove photo</button></div>'+extra+'<div class=fields>'+(ward?clothes+'<h3>Cast details</h3>'+basic:basic+clothes)+'</div><datalist id=groups>'+opts([...new Set([...groups,...roleGroups()])])+'</datalist><div class="flex actions">'+(m.name?'<button type=button class=danger id=remove>Remove member</button>':'')+'<button class=primary id=commit>Save changes</button></div></form>')
+ let basic=fields([...(single?['name','role']:byRole?['role','group','name']:['name','role','group']),'age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
+ show(single?'Add single role':m.name?m.name:'Add member','<form><div class="photo flex"><img alt="Photo" id=preview '+(photo?'src="'+esc(photo)+'"':'hidden')+'><input hidden type=file accept="image/*" id=upload style="display:none"><button type=button id=choose>'+(photo?'Change':'Add')+' photo</button><button type=button id=clear>Remove photo</button></div>'+extra+'<div class=fields>'+(ward?clothes+'<h3>Cast details</h3>'+basic:basic+clothes)+'</div><datalist id=groups>'+opts([...new Set([...groups,...roleGroups(),singles])])+'</datalist><div class="flex actions">'+(m.name?'<button type=button class=danger id=remove>Remove member</button>':'')+'<button class=primary id=commit>Save changes</button></div></form>')
  if(byRole){const f=modal.querySelector('form');if(!m.name&&!m.group&&$('family').selectedIndex>0)f.elements.group.value=$('family').value;(m.name?f.elements.role:f.elements.name).focus()}
  $('choose').onclick=()=>$('upload').click();$('clear').onclick=()=>{photo='';$('preview').hidden=true;$('upload').value=''}
  $('upload').onchange=async e=>{if(!e.target.files[0])return;$('commit').disabled=true;try{let im=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),s=Math.min(1,1000/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.9);$('preview').src=photo;$('preview').hidden=false}catch{alert('Choose a supported image.')}finally{if($('commit'))$('commit').disabled=false}}
  if(m.name)$('remove').onclick=()=>{if(confirm('Remove '+m.name+' from this project?')){members().splice(members().indexOf(m),1);modal.close();save();render()}}
- modal.querySelector('form').onsubmit=e=>{e.preventDefault();let values=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));if(!values.name)return alert('Enter a name or identifier.');if(!m.name){m.id=crypto.randomUUID();members().push(m);$('q').value='';$('family').selectedIndex=$('status').selectedIndex=0}Object.assign(m,values,{photo,group:values.group||'Unassigned'});modal.close();save();render()}
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();let values=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));if(!values.name)return alert('Enter a name or identifier.');if(!m.name){m.id=crypto.randomUUID();members().push(m);$('q').value='';$('family').selectedIndex=$('status').selectedIndex=0}const destination=single?singles:values.group||'Unassigned'
+ if(m.group!==destination)delete m.rolePosition
+ Object.assign(m,values,{photo,group:destination});modal.close();save();render()
+ if(single)sheet.querySelector('.singles')?.scrollIntoView({block:'nearest'})}
 }
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 $('backup').onclick=async()=>{
@@ -554,9 +599,9 @@ async function output(pick){
  finally{buttons.forEach(b=>b.disabled=false);modal.oncancel=null}
 }
 async function buildPDF(kind,title,people){
- let pages=[],families=kind===1?roleGroups().filter(g=>people.some(m=>m.group===g)):[null]
+ let pages=[],families=kind===1?[...roleGroups(),singles].filter(g=>people.some(m=>m.group===g)):[null]
  for(let g of families){
- let set=g?people.filter(m=>m.group===g):people
+ let set=g?inOrder(people.filter(m=>m.group===g)):people
  const perPage=kind===1?4:3
  for(let i=0;i<set.length;i+=perPage)pages.push({title:g||['Approved cast','','Wardrobe sizes'][kind],cast:set.slice(i,i+perPage)})
  }
