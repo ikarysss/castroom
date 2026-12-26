@@ -45,19 +45,40 @@ body.wardrobe{height:100vh;height:100dvh;display:flex;flex-direction:column;over
 @media(max-width:1150px){.wardrobe main.wrap{width:96%}.wardrobe .scroll td:first-child .name{max-width:115px;font-size:14px}.wardrobe td,.wardrobe .scroll th{padding:8px}.wardrobe .scroll td:first-child{padding-right:9px}}
 @media(max-width:680px){.wardrobe .scroll td:first-child .name{max-width:80px;font-size:13px}.wardrobe .scroll td:first-child .thumb{width:30px;height:36px}.wardrobe footer{gap:6px;flex-wrap:nowrap}.wardrobe footer span{width:auto;flex:1;font-size:11px}.wardrobe footer button{font-size:11px;padding:0 6px}.wardrobe #syncText{display:none}.wardrobe .quick{font-size:16px}.wardrobe main.wrap{padding-bottom:6px}}
 @media(max-height:600px){.wardrobe header .wrap{height:auto;min-height:42px;padding:3px 0;gap:4px}.wardrobe nav{height:34px}.wardrobe main.wrap{padding:5px 0}.wardrobe .filters{margin:4px 0}.wardrobe h1{font-size:20px}.wardrobe footer{margin-top:4px}.wardrobe button,.wardrobe .filters input,.wardrobe select{height:31px}.wardrobe .scroll th{padding:6px}.wardrobe .search{flex:1;min-width:100px}.wardrobe .filters{flex-wrap:nowrap}}
-@media(max-width:680px){.wardrobe #responses{display:none}}</style>
-<header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=ward>Wardrobe</button></nav><button id=cloud>Unlock Zain</button><button id=exporter>Save PDF</button></div></header>
+@media(max-width:680px){.wardrobe #responses{display:none}}
+.familyGrid,.familyMembers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.familyBlock{background:#17181a;border:1px solid var(--line);border-radius:16px;padding:18px}
+.familyTitle{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.familyTitle .tag{font-size:19px;letter-spacing:-.4px;font-weight:600;gap:10px;white-space:normal;overflow-wrap:anywhere}
+.familyTitle .tag i{width:10px;height:10px}
+.familyTitle>span{font-size:12px;color:#c7c8ca;background:#2c2e31;padding:3px 8px;border-radius:13px}
+.familyMembers{gap:10px}
+.personRole{border:1px solid #343639;border-radius:11px;overflow:hidden;background:#202124;height:auto;min-height:114px;text-align:left;white-space:normal;justify-content:flex-start;padding:0 10px 0 0;gap:12px}
+.personRole img,.standin{align-self:stretch;object-fit:cover;object-position:center 22%;width:34%;max-width:115px;min-height:112px;height:112px;flex:none}
+.standin{background:#333638;color:#ddd;display:grid;place-items:center;font-size:26px}
+.roleBody{display:grid;gap:5px;overflow-wrap:anywhere;min-width:0}
+.roleBody b{font-size:15px;line-height:1.18}
+.part{font-size:12px;color:var(--lime);font-weight:600}
+.personRole .edit{margin-top:11px}
+.personRole:hover{border-color:#73767a}
+@media(min-width:1191px) and (max-width:1310px){nav{gap:6px}nav button{padding:0 6px}}
+@media(max-width:1120px){.familyGrid{grid-template-columns:1fr}header .wrap{gap:6px}nav button{padding:0 5px}.project select{max-width:165px}}
+@media(min-width:901px) and (max-width:1030px){nav button svg{display:none}#cloud,#exporter{padding:0 9px}.project select{max-width:135px}}
+@media(max-width:680px){.familyBlock{padding:12px}.familyTitle{margin-bottom:10px}.familyTitle .tag{font-size:17px}.familyGrid{gap:12px}.familyMembers{gap:9px}.personRole{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;position:relative}.personRole img,.standin{width:100%;max-width:none;height:auto;min-height:0;aspect-ratio:1.3}.roleBody{padding:10px;gap:4px}.roleBody b{font-size:14px}.personRole .edit{display:none}nav button{font-size:13px;padding:0 6px;gap:5px}nav{gap:4px}nav button svg{display:none}}
+@media(max-width:360px){nav button{padding:0 3px;font-size:12px}#exporter svg{display:none}}
+</style>
+<header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=roles>Roles</button><button id=ward>Wardrobe</button></nav><button id=cloud>Unlock Zain</button><button id=exporter>Save PDF</button></div></header>
 <main class=wrap><section class=flex><h1 id=heading></h1><span id=count></span><span id=syncText hidden role=status></span><button class=primary id=add>Add member</button></section>
 <section class="flex filters"><label class=search><input type=search id=q placeholder="Search name, role or phone…" aria-label=Search></label><select id=family aria-label="Filter by family"></select><select id=status aria-label="Filter by details"></select><div id=modes class=flex><button id=grid title="Grid view"></button><button id=list title="List view"></button></div></section>
 <div id=results></div><footer class=flex><span id=saveState>Saved in this browser</span><button id="responses" style="color:var(--lime)" onclick="location.href='intake.html?admin'">Cast responses</button><button id=backup>Backup project</button><button id=restore>Import project</button><input hidden id=file type=file accept=".json"></footer></main>
 <dialog id=modal></dialog><div id=toast hidden></div>
 <script>const groups=["Unassigned"];
 const $=s=>document.getElementById(s), esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const icons={cast:'M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 4q6 3 0 7 M17 14q5 1 4 7',ward:'M8 3Q12 10 16 3L23 7 20 12 17 11V21H7V11L4 12 1 7Z',exporter:'M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5',add:'M12 4v16M4 12h16',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',edit:'M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20zM15 5l4 4',copy:'M9 9h12v12H9zM15 5V3H3v12h2',phone:'M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 3-5 2Q5 18 3 8q-1-5 2-5Z',close:'M5 5l14 14M5 19 19 5'}
+const icons={roles:'M3 10L12 3l9 7v10H3z M9 20v-7h6v7',cast:'M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 4q6 3 0 7 M17 14q5 1 4 7',ward:'M8 3Q12 10 16 3L23 7 20 12 17 11V21H7V11L4 12 1 7Z',exporter:'M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5',add:'M12 4v16M4 12h16',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',edit:'M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20zM15 5l4 4',copy:'M9 9h12v12H9zM15 5V3H3v12h2',phone:'M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 3-5 2Q5 18 3 8q-1-5 2-5Z',close:'M5 5l14 14M5 19 19 5'}
 function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'}
-for(let k of ['cast','ward','exporter','add','grid','list'])$(k).insertAdjacentHTML('afterbegin',icon(k))
+for(let k of ['cast','roles','ward','exporter','add','grid','list'])$(k).insertAdjacentHTML('afterbegin',icon(k))
 document.querySelector('.search').insertAdjacentHTML('afterbegin',icon('search'))
-let db,state={projects:[{title:'My project',members:[]}],index:0},ward=false,rows=false,timeout
+let db,state={projects:[{title:'My project',members:[]}],index:0},ward=false,byRole=false,rows=false,timeout
 const current=()=>state.projects[state.index], members=()=>current().members,opts=a=>a.map(s=>'<option>'+esc(s)+'</option>').join('')
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').hidden=true,3000)}
 let session=null, localState, ready=false
@@ -223,8 +244,8 @@ $('project').onchange=e=>{let i=e.target.selectedIndex;if(i===state.projects.len
  let title=prompt('Name your new empty project')?.trim();if(!title)return reset()
  state.projects.push({title,members:[]})
 }state.index=i;save();reset()}
-function switchTab(w){ward=w;document.body.classList.toggle('wardrobe',w);$('status').innerHTML=opts(w?['All sizes','No sizes','Missing items']:['All contacts','Missing phone','Has phone']);render()}
-$('cast').onclick=()=>switchTab(false);$('ward').onclick=()=>switchTab(true)
+function switchTab(w,grouped=false){ward=w;byRole=grouped;document.body.classList.toggle('wardrobe',w);$('status').innerHTML=opts(byRole?['All roles','Role assigned','Role pending']:w?['All sizes','No sizes','Missing items']:['All contacts','Missing phone','Has phone']);render()}
+$('cast').onclick=()=>switchTab(false);$('ward').onclick=()=>switchTab(true);$('roles').onclick=()=>switchTab(false,true)
 $('grid').onclick=()=>{rows=false;render()};$('list').onclick=()=>{rows=true;render()}
 for(let k of ['q','family','status'])$(k).oninput=render
 function tag(m){return '<span class=tag><i style="--dot:'+(['#c8a2ff','#f9be71','#7bd7ff','#ff9eae','#9bebad'][[...new Set(members().map(v=>v.group))].indexOf(m.group)]||'#ccc')+'"></i>'+esc(m.group)+'</span>'}
@@ -275,6 +296,21 @@ sheet.addEventListener('keydown',e=>{
  }
 })
 
+function renderFamilies(visible,gs){
+ const tail=g=>g==='Unassigned'?2:g==='Additional Cast'?1:0
+ const order=[...gs].sort((a,b)=>tail(a)-tail(b))
+ const roleOrder=m=>/^(father|mother|grandfather|grandmother)$/i.test(m.role||'')?0:1
+ const blocks=order.map(group=>{
+ const people=visible.filter(m=>m.group===group).sort((a,b)=>roleOrder(a)-roleOrder(b))
+ if(!people.length)return ''
+ const cards=people.map(m=>{
+ const portrait=m.photo?'<img alt="" src="'+esc(m.photo)+'">':'<span class=standin>'+esc(m.name.slice(0,1))+'</span>'
+ return '<button class=personRole data-id="'+esc(m.id)+'" title="Edit role and family">'+portrait+'<span class=roleBody><span class=part>'+esc(m.role||'Assign role')+'</span><b>'+esc(m.name)+'</b>'+(m.age?'<small>'+esc(m.age)+' yrs</small>':'')+'</span><span class=edit>'+icon('edit')+'</span></button>'
+ }).join('')
+ return '<section class=familyBlock><div class=familyTitle><h2>'+tag(people[0])+'</h2><span>'+people.length+'</span></div><div class=familyMembers>'+cards+'</div></section>'
+ }).join('')
+ $('results').innerHTML=blocks?'<div class=familyGrid>'+blocks+'</div>':'<div class=empty>'+(members().length?'No matching roles. Try a different filter.':'Add a member to start grouping your cast.')+'</div>'
+}
 function render(){
  const prior=$('results').querySelector('.scroll')
  const tableKey=JSON.stringify([ward,rows,$('q').value,$('family').value,$('status').value,current().title])
@@ -282,10 +318,11 @@ function render(){
  lastTableKey=tableKey
  let g=$('family').value,gs=[...new Set(members().map(m=>m.group))];$('family').innerHTML=opts(['All families',...gs]);if(gs.includes(g))$('family').value=g;else g=''
  let q=$('q').value.toLowerCase().replace(/[ +()-]/g,''),f=$('status').selectedIndex
- let visible=members().filter(m=>(!g||m.group===g)&&[m.name,m.phone,m.role,m.group,m.contact].some(v=>(v||'').toLowerCase().replace(/[ +()-]/g,'').includes(q))&&(!f||(ward?(f===1?!sizes.some(k=>m[k]):!m.top||!m.pants||!m.shoes):(f===1?!m.phone:!!m.phone))))
- $('heading').textContent=ward?'Wardrobe':'Cast members';$('count').textContent=visible.length
- for(let [k,b] of Object.entries({ward,cast:!ward,grid:!rows,list:rows}))$(k).classList.toggle('active',b)
- $('modes').style.display=ward?'none':'flex'
+ let visible=members().filter(m=>(!g||m.group===g)&&[m.name,m.phone,m.role,m.group,m.contact].some(v=>(v||'').toLowerCase().replace(/[ +()-]/g,'').includes(q))&&(!f||(byRole?(f===1?!!m.role:!m.role):ward?(f===1?!sizes.some(k=>m[k]):!m.top||!m.pants||!m.shoes):(f===1?!m.phone:!!m.phone))))
+ $('heading').textContent=byRole?'Roles':ward?'Wardrobe':'Cast members';$('count').textContent=visible.length
+ for(let [k,b] of Object.entries({ward,roles:byRole,cast:!ward&&!byRole,grid:!rows,list:rows}))$(k).classList.toggle('active',b)
+ $('modes').style.display=ward||byRole?'none':'flex'
+ if(byRole){renderFamilies(visible,gs);return}
  let table=ward||rows,html=table?'<div class=scroll tabindex="0" role="region" aria-label="'+(ward?'Wardrobe sizes':'Cast list')+'"><table><thead><tr>'+['Name',...(ward?['Age',...sizes.map(k=>labels[k]),'Fitting notes']:['Family','Role','Age','Phone']),''].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>':'<div class=cards>'
  for(let m of visible){
  let img=m.photo?'<img alt="" class=thumb src="'+esc(m.photo)+'">':'<div class=thumb></div>',name='<div class=name>'+esc(m.name)+'</div>',phone=m.phone?'<a href="tel:'+m.phone.replace(/[^+0-9]/g,'')+'">'+icon('phone')+esc(m.phone)+'</a><button class=copy title="Copy number">'+icon('copy')+'</button>':icon('phone')+(m.lead?' Review lead':' Add phone'),edit='<span class=edit>'+icon('edit')+'</span>',attr='tabindex=0 data-id="'+m.id+'"'
@@ -301,15 +338,16 @@ $('results').onclick=e=>{let el=e.target.closest('[data-id]');if(!el||e.target.c
  let m=members().find(x=>String(x.id)===el.dataset.id)
  if(e.target.closest('.copy'))return navigator.clipboard.writeText(m.phone).then(()=>toast('Number copied')).catch(()=>prompt('Copy number',m.phone))
  edit(m)}
-$('results').onkeydown=e=>{if(e.key==='Enter'&&e.target.hasAttribute('data-id'))e.target.click()}
+$('results').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&e.target.hasAttribute('data-id'))e.target.click()}
 const modal=$('modal')
 function show(title,body){modal.innerHTML='<div class=flex><h2>'+esc(title)+'</h2><button class=close title=Close>'+icon('close')+'</button></div>'+body;modal.querySelector('.close').onclick=()=>modal.close();modal.showModal();modal.scrollTop=0}
 $('add').onclick=()=>edit({})
 function edit(m){
  let photo=m.photo||'', fields=keys=>keys.map(k=>'<label '+(['notes','fitting','lead'].includes(k)?'class=wide':'')+'>'+labels[k]+(['notes','fitting','lead'].includes(k)?'<textarea name='+k+'>'+esc(m[k])+'</textarea>':'<input name='+k+' '+(k==='name'?'required':k==='group'?'list=groups':k==='phone'?'type=tel':'')+' value="'+esc(m[k])+'">')+'</label>').join('')
  const extra=typeof m.extraPhoto==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(m.extraPhoto)?'<details class=otherPhoto><summary>Additional cast photo</summary><img alt="Additional portrait" src="'+esc(m.extraPhoto)+'"></details>':''
- let basic=fields(['name','role','group','age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
+ let basic=fields([...(byRole?['role','group','name']:['name','role','group']),'age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]),clothes='<h3>Wardrobe</h3>'+fields([...sizes,'fitting'])
  show(m.name?m.name:'Add member','<form><div class="photo flex"><img alt="Photo" id=preview '+(photo?'src="'+esc(photo)+'"':'hidden')+'><input hidden type=file accept="image/*" id=upload style="display:none"><button type=button id=choose>'+(photo?'Change':'Add')+' photo</button><button type=button id=clear>Remove photo</button></div>'+extra+'<div class=fields>'+(ward?clothes+'<h3>Cast details</h3>'+basic:basic+clothes)+'</div><datalist id=groups>'+opts([...new Set([...groups,...members().map(x=>x.group)])])+'</datalist><div class="flex actions">'+(m.name?'<button type=button class=danger id=remove>Remove member</button>':'')+'<button class=primary id=commit>Save changes</button></div></form>')
+ if(byRole){const f=modal.querySelector('form');if(!m.name&&$('family').selectedIndex>0)f.elements.group.value=$('family').value;f.elements.role.focus()}
  $('choose').onclick=()=>$('upload').click();$('clear').onclick=()=>{photo='';$('preview').hidden=true;$('upload').value=''}
  $('upload').onchange=async e=>{if(!e.target.files[0])return;$('commit').disabled=true;try{let im=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),s=Math.min(1,1000/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.9);$('preview').src=photo;$('preview').hidden=false}catch{alert('Choose a supported image.')}finally{if($('commit'))$('commit').disabled=false}}
  if(m.name)$('remove').onclick=()=>{if(confirm('Remove '+m.name+' from this project?')){members().splice(members().indexOf(m),1);modal.close();save();render()}}
@@ -327,7 +365,7 @@ $('file').onchange=async e=>{if(session)return;try{let p=JSON.parse(await e.targ
 $('exporter').onclick=()=>{
  if(!members().length)return toast('Add a member first')
  show('Save PDF','<p>Export the full project, including members hidden by filters.</p><select id=type><option>Approved cast</option><option>Families · no contacts</option><option>Wardrobe sizes</option></select><p>Create a new layout from the current records. Choosing an existing PDF replaces its entire contents with this version. Your ChatGPT Library files stay unchanged.</p><div class="flex actions"><button id=download>Download copy</button>'+(window.showSaveFilePicker?'<button class=primary id=pick>Save as…</button>':'')+'</div><p id=progress></p>')
- $('type').selectedIndex=ward?2:0
+ $('type').selectedIndex=byRole?1:ward?2:0
  $('download').onclick=()=>output(false);if($('pick'))$('pick').onclick=()=>output(true)
 }
 async function output(pick){
@@ -346,7 +384,8 @@ async function buildPDF(kind,title,people){
  let pages=[],families=kind===1?[...new Set(people.map(m=>m.group))]:[null]
  for(let g of families){
  let set=g?people.filter(m=>m.group===g):people
- for(let i=0;i<set.length;i+=3)pages.push({title:g||['Approved cast','','Wardrobe sizes'][kind],cast:set.slice(i,i+3)})
+ const perPage=kind===1?4:3
+ for(let i=0;i<set.length;i+=perPage)pages.push({title:g||['Approved cast','','Wardrobe sizes'][kind],cast:set.slice(i,i+perPage)})
  }
  let parts=[],offsets=[0],len=0
  function push(s){parts.push(s);len+=s.length}
@@ -357,16 +396,16 @@ async function buildPDF(kind,title,people){
  function line(s,x,y,size=18,color='#fff',w=1100){c.fillStyle=color;c.font='600 '+size+'px Arial';c.fillText(s,x,y,w)}
  line(title.toUpperCase(),40,45,17,'#edc685',950);line(p.title,40,97,38);line((i+1)+' / '+pages.length,1080,47)
  for(let [j,m] of p.cast.entries()){
- let x=40+j*380,h=kind===1?590:380
- if(m.photo){let im=new Image();im.src=m.photo;await im.decode();let s=Math.min(350/im.width,h/im.height);c.drawImage(im,x+(350-im.width*s)/2,128+(h-im.height*s)/2,im.width*s,im.height*s)}
- let y=163+h;line(m.name,x,y,24,'white',350)
+ let w=kind===1?Math.min(480,1140/p.cast.length-20):350,x=kind===1?(1200-(w+20)*p.cast.length)/2+10+j*(w+20):40+j*380,h=kind===1?590:380
+ if(m.photo){let im=new Image();im.src=m.photo;await im.decode();let s=Math.min(w/im.width,h/im.height);c.drawImage(im,x+(w-im.width*s)/2,128+(h-im.height*s)/2,im.width*s,im.height*s)}
+ let y=163+h;line(m.name,x,y,24,'white',w)
  let keys=kind===1?['role','age']:kind===2?['age',...sizes,'fitting']:['group','role','age','phone','contact','nationality','notes',...(m.lead?['lead']:[])]
  for(let k of keys){
  if(!m[k]&&k!=='phone')continue
  y+=31;line(labels[k],x,y,15,'#b9bbbf',120)
  if(['notes','fitting','lead'].includes(k)){
  let t='';for(let word of m[k].split(/\s+/)){if(c.measureText(t+' '+word).width>310&&y<842){line(t,x,y+=20,15,'white',350);t=''}t+=word+' '}line(t,x,y+20,15,'white',350)
- }else line(m[k]||'Pending',x+130,y,17,'#efd4a4',220)
+ }else line(m[k]||'Pending',x+130,y,17,'#efd4a4',w-130)
  }
  }
  let raw=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.9).split(',')[1]),v=>v.charCodeAt(0)),n=3+i*3,cmd='q 800 0 0 600 0 0 cm /P Do Q'
