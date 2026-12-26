@@ -142,6 +142,17 @@ body.wardrobe{height:100vh;height:100dvh;display:flex;flex-direction:column;over
  .singles .roleInput{font-size:16px}
  .singles .edit{bottom:8px;right:6px}
 }
+#createPerson{margin:14px 0 22px;width:100%}
+.pickerLabel{font-weight:600;display:block}
+#castSearch{margin:10px 0;font-size:16px}
+#castChoices{overflow-y:auto;max-height:46dvh;overscroll-behavior:contain}
+#castChoices button{width:100%;height:auto;padding:10px 8px;background:none;justify-content:flex-start;text-align:left;white-space:normal;gap:12px}
+#castChoices button:hover:enabled{background:#272c27}
+#castChoices button:disabled{opacity:.55;cursor:default}
+#castChoices img,.pickerInitial{width:48px;height:56px;flex:none;object-fit:cover;object-position:50% 22%;border-radius:7px;background:#333638;display:grid;place-items:center}
+.pickerName{min-width:0;overflow-wrap:anywhere;display:grid;gap:5px}
+.pickerAction{margin-left:auto;flex:none;color:var(--lime);font-size:12px}
+#castChoices button:disabled .pickerAction{color:var(--muted)}
 </style>
 <header><div class="wrap flex"><strong><svg viewBox="0 0 32 32" width="32" fill="currentColor"><path d="M1 9Q1 7 3 6L9 5 6 12 1 13ZM12 4 20 2.5 17 10 9 11.5ZM23 2 29 1 30 7 20 9ZM2 15H31V27Q31 30 28 30H5Q2 30 2 27Z"/></svg>Castroom</strong><div class=project><select id=project aria-label="Project"></select></div><nav><button id=cast>Cast</button><button id=roles>Roles</button><button id=ward>Wardrobe</button></nav><button id=cloud>Unlock Zain</button><button id=exporter>Save PDF</button></div></header>
 <main class=wrap><section class=flex><h1 id=heading></h1><span id=count></span><span id=syncText hidden role=status></span><button class=primary id=add>Add member</button></section>
@@ -487,6 +498,34 @@ function groupDialog(old){
  }
 }
 $('newGroup').onclick=()=>groupDialog()
+function castPicker(group){
+ show('Add to '+group,'<button class=primary id=createPerson>＋ Add new person</button><label for=castSearch class=pickerLabel>Choose from cast</label><input id=castSearch type=search placeholder="Search name, role or group" autocomplete=off><div id=castChoices></div>')
+ $('createPerson').onclick=()=>{modal.close();edit({group})}
+ const search=$('castSearch'),list=$('castChoices')
+ const people=members().slice().sort((a,b)=>Number(a.group===group)-Number(b.group===group)||a.name.localeCompare(b.name))
+ function refresh(){
+ const q=search.value.trim().toLowerCase()
+ list.innerHTML=people.map((m,i)=>{
+ if(![m.name,m.role,m.group].some(v=>(v||'').toLowerCase().includes(q)))return ''
+ const here=m.group===group
+ const portrait=m.photo?'<img alt="" src="'+esc(m.photo)+'">':'<span class=pickerInitial>'+esc(m.name.slice(0,1))+'</span>'
+ return '<button data-choice="'+i+'"'+(here?' disabled':'')+'>'+portrait+'<span class=pickerName><b>'+esc(m.name)+'</b><small>'+esc([m.role,m.group].filter(Boolean).join(' · '))+'</small></span><span class=pickerAction>'+(here?'In group':m.group==='Unassigned'?'Add':'Move here')+'</span></button>'
+ }).join('')||'<p>'+(people.length?'No matching cast members.':'No cast members yet.')+'</p>'
+ list.scrollTop=0
+ }
+ search.oninput=refresh
+ list.onclick=e=>{
+ const button=e.target.closest('[data-choice]')
+ if(!button||button.disabled)return
+ const m=people[Number(button.dataset.choice)]
+ if(!m||m.group===group)return
+ modal.close()
+ $('q').value='';$('status').selectedIndex=0
+ moveMember(m,group)
+ Array.from(sheet.querySelectorAll('.personRole')).find(el=>el.dataset.id===String(m.id))?.scrollIntoView({block:'nearest'})
+ }
+ refresh()
+}
 function moveMember(m,to,slot){
  if(!to||!members().includes(m))return
  const list=inOrder(members().filter(person=>person.group===to))
@@ -640,7 +679,7 @@ $('results').onclick=e=>{
  return roleDialog(v)
  }
  if(e.target.closest('.manageGroup,.groupGrip'))return groupDialog(e.target.closest('.familyBlock').dataset.group)
- if(e.target.closest('.addHere'))return edit({group:e.target.closest('.familyBlock').dataset.group})
+ if(e.target.closest('.addHere'))return castPicker(e.target.closest('.familyBlock').dataset.group)
  if(e.target.closest('.roleInput'))return
  let el=e.target.closest('[data-id]');if(!el||e.target.closest('a'))return
  const cell=e.target.closest('.editable')
